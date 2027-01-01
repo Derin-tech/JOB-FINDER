@@ -7,9 +7,12 @@ import pytest
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+import company
 import jobs
+import match
 import report
 import website
+from test_jobs import ME, make
 from test_report import some_jobs
 
 KEY = website.key_from("secret")
@@ -41,9 +44,24 @@ def test_no_website_without_an_address_or_after_an_error(monkeypatch, tmp_path):
     early = some_jobs()
     monkeypatch.setattr(jobs, "ROOT", tmp_path)
     monkeypatch.delenv("SITE_URL", raising=False)
-    assert jobs.make_site(early, early, 3, True, "password") is None and not (tmp_path / "site").exists()
+    assert jobs.make_site(early, early, 3, ME, "password") is None and not (tmp_path / "site").exists()
     monkeypatch.setenv("SITE_URL", "https://me.test/jobs")
-    assert jobs.make_site(early, early, 3, True, "password")().startswith("https://me.test/jobs/#k=")
+    assert jobs.make_site(early, early, 3, ME, "password")().startswith("https://me.test/jobs/#k=")
     assert (tmp_path / "site" / "index.html").exists()
     monkeypatch.setattr(website, "make", lambda *_: 1 / 0)
-    assert jobs.make_site(early, early, 3, True, "password") is None
+    assert jobs.make_site(early, early, 3, ME, "password") is None
+
+
+def test_filter_facts():
+    def facts(text="", title="Software Intern", place="Pune, India", remote=False):
+        j = make(1) | {"text": text, "title": title, "location": place, "remote": remote}
+        company.describe(match.analyse(j, ME), text)
+        return website.traits(j, match.plain(text), "India")
+    plain = facts("We build hybrid cloud tools. Part-time and full-time employees get benefits.")
+    assert plain["place"] == "Office" and plain["local"] and plain["novisa"] and plain["noexp"] and not plain["parttime"]
+    assert facts("This is a hybrid role.")["place"] == "Hybrid" and facts("3 days a week in the office")["place"] == "Hybrid"
+    assert facts(remote=True, place="Remote")["place"] == "Remote" and facts(remote=True, place="Remote")["novisa"]
+    away = facts("We provide visa sponsorship, and the internship can convert to full-time.", "Intern, Summer 2027", "Berlin, Germany")
+    assert away["visahelp"] and away["leads"] and away["season"] == "Summer 2027" and not away["novisa"]
+    assert not facts("We do not provide visa sponsorship.")["visahelp"]
+    assert facts("This is a part-time role.")["parttime"] and not facts("Requirements<br>2+ years of experience")["noexp"]

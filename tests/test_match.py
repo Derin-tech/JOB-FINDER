@@ -160,3 +160,9 @@ def test_city_in_the_title():
 
 def test_a_skill_is_listed_once():
     assert check(req("Python or Docker", "Python or Kafka"))["have"] == ["Python"]
+
+
+def test_more_countries():
+    assert match.countries_in("LU, Luxembourg") == {"Luxembourg"} and match.countries_in("Assen, Drenthe, Nederland") == {"Netherlands"}
+    assert match.countries_in("Doha, Qatar ") == {"Qatar"} and match.countries_in("IN, KA, Bengaluru") == {"India"}
+    assert len(match.ISO) == len(match.COUNTRIES) and match.ISO["TR"] == "Turkey" and match.ISO["NP"] == "Nepal"

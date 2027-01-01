@@ -2,94 +2,142 @@
 <html lang="en"><head><meta charset="utf-8"><title>Job radar</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322c58b'/%3E%3Cg fill='none' stroke='%230b1410' stroke-width='2.5'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3C/g%3E%3C/svg%3E">
+<script>try { const t = localStorage.getItem("radar-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%237c8cff'/%3E%3Ccircle cx='16' cy='17' r='9' fill='%23fff'/%3E%3Ccircle cx='13' cy='16' r='1.8' fill='%231c1b3a'/%3E%3Ccircle cx='19' cy='16' r='1.8' fill='%231c1b3a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#08120d);--ink:light-dark(#0b1410,#e9f3ed);--soft:light-dark(#4d5a53,#a3b3aa);
---line:light-dark(#dbe3de,#22332a);--mist:light-dark(#effaf4,#0f1e16);--band:light-dark(#22c58b,#0a5a40);--on:light-dark(#0b1410,#f1fbf6);
---act:light-dark(#0b1410,#35d79c);--act-ink:light-dark(#fff,#08120d);--go:light-dark(#00714c,#4fe0aa);
---warm:light-dark(#8f4a00,#f5bd6b);--bad:light-dark(#b3261e,#ff9d94);--sun:#ffe14d;--head:"Space Grotesk",Segoe UI,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6ff,#0d1026);--card:light-dark(#fff,#171b3a);--ink:light-dark(#1c1b3a,#eef0ff);--soft:light-dark(#575a7c,#a9aed3);
+--line:light-dark(#dde3f7,#2b3160);--tint:light-dark(#e9edff,#222850);--act:light-dark(#4353e0,#a5b0ff);--act-ink:light-dark(#fff,#12152f);
+--sky1:light-dark(#9fd4ff,#11143a);--sky2:light-dark(#cdd0ff,#2b2a6b);--sky3:light-dark(#ffd9ec,#57408f);--cloud:light-dark(#ffffffcc,#ffffff12);
+--mint:light-dark(#c9f6e2,#17483f);--pink:light-dark(#ffd9ea,#57294a);--butter:light-dark(#ffeeb0,#554715);--ice:light-dark(#d2ecff,#1c426b);
+--good:light-dark(#00694b,#6fe7bb);--warm:light-dark(#8a4700,#ffc780);--bad:light-dark(#b0264a,#ff9db4);--head:Gabarito,Figtree,Segoe UI,sans-serif;--shade:0 8px 28px light-dark(#4353e014,#0005)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Segoe UI,system-ui,sans-serif;overflow-x:clip}
-.band{padding:0 max(16px,calc((100vw - 1200px)/2))}
-h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:0}
-h2{font-size:clamp(24px,3vw,32px)}a{color:var(--go)}
-button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}
-:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-.hero{background:var(--band);color:var(--on)}.hero :focus-visible{outline-color:var(--on)}
-.top{display:flex;justify-content:space-between;gap:12px;padding-block:18px;font-weight:500}
-.top b{font:600 19px var(--head)}
-.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center;padding-bottom:36px}
-h1{font-size:clamp(36px,5.2vw,62px);line-height:1;text-wrap:balance}.first p{font-size:17px;max-width:44ch;margin:18px 0 24px}
-.pick{display:block;width:100%;text-align:left;background:var(--sun);color:#0b1410;border:0;border-radius:14px;padding:16px 18px}
-.pick b{display:block;font:600 20px/1.2 var(--head);margin:3px 0}
-#radar{width:100%;max-width:560px;display:block;margin:auto;overflow:visible}
-#radar text{font:500 13px Inter,Segoe UI,sans-serif;fill:var(--on)}
-#radar .ring{fill:var(--on);fill-opacity:.07;stroke:var(--on);stroke-opacity:.35}
-#radar .dot{cursor:pointer}#radar .dot:hover circle:last-child{stroke-width:5}
-.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:22px;scrollbar-width:none}
-.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;min-height:48px;color:var(--soft);font-weight:500}
-.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--band)}.tabs span{font-variant-numeric:tabular-nums;margin-left:5px;opacity:.75}
-.filters{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px}
-.filters input[type=search],.filters select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
-.filters input[type=search]{flex:1 1 240px}.filters select{flex:0 1 165px}
-.filters label{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 6px}input[type=checkbox]{width:18px;height:18px;accent-color:#00875b}
-.board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start;padding-bottom:56px}
-.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 14px}
-.row:hover{background:var(--mist)}.row[aria-current=true]{background:var(--mist);box-shadow:inset 0 0 0 2px var(--band);border-radius:12px;border-color:transparent}
-.row b{display:block;font:600 17px/1.25 var(--head);overflow-wrap:anywhere}.row small,.row em{display:block;font-size:14px;color:var(--soft);font-style:normal;margin-top:3px}
-.row em{display:flex;flex-wrap:wrap;gap:2px 12px}.eligible{color:var(--go)}.almost{color:var(--warm)}.blocked{color:var(--bad)}.row em span:first-child,.st{font-weight:600}
-#more{margin:16px 14px}
-.btn{display:inline-flex;align-items:center;min-height:46px;border-radius:10px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;text-decoration:none}
-.btn:hover{border-color:var(--ink)}.btn.main,.btn[aria-pressed=true]{background:var(--act);color:var(--act-ink);border-color:var(--act)}
-#job{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:26px;overflow-wrap:anywhere}
-#job h2{font-size:clamp(25px,2.6vw,33px);margin:6px 0 10px}#job h3{font-size:18px;margin:26px 0 8px}#job p{margin:6px 0}#job ul{margin:0;padding-left:20px}#job li{margin:5px 0}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;border-block:1px solid var(--line);padding:14px 0;margin:16px 0}
-.facts dt{font-size:13px;color:var(--soft)}.facts dd{margin:0;font-weight:500}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.sk{display:flex;flex-wrap:wrap;gap:6px}.sk span{border-radius:8px;padding:4px 10px;font-size:14px;background:var(--mist);color:var(--go);font-weight:500}
-.sk .no{background:none;color:var(--warm);box-shadow:inset 0 0 0 1px currentColor}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,Segoe UI,system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;margin:0}h2{font-size:clamp(24px,3vw,32px)}a{color:var(--act)}
+button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.card{background:var(--card);border-radius:24px;box-shadow:var(--shade)}
+/* sky */
+.hero{position:relative;background:linear-gradient(165deg,var(--sky1),var(--sky2) 55%,var(--sky3));overflow:hidden;padding-bottom:84px}
+.hero>*{position:relative}.hero .scene{position:absolute;inset:0;width:100%;height:100%}
+.cloud{fill:var(--cloud)}.night{opacity:0}.orb{fill:light-dark(#ffe27a,#f4f0ff)}.crater{fill:light-dark(#ffe27a,#d5cff2)}
+.c1{animation:drift 26s ease-in-out infinite alternate}.c2{animation:drift 34s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translateX(50px)}}
+.top{display:flex;align-items:center;gap:12px;padding-block:18px;font-weight:500}.top b{font:700 22px var(--head);margin-right:auto}
+#theme{display:flex;align-items:center;gap:8px;min-height:44px;border:0;border-radius:99px;padding:0 16px 0 7px;background:var(--card);font-weight:600}
+#theme i{width:30px;height:30px;border-radius:50%;background:light-dark(#ffd84d,#1c2150);box-shadow:inset -9px -5px 0 light-dark(#0000,#f4f0ff)}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+.hi{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:600}
+#buddy{width:92px;flex:none;background:none;border:0;padding:0;animation:bob 3.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}
+#say{background:var(--card);border-radius:20px 20px 20px 5px;padding:11px 16px;box-shadow:var(--shade)}
+h1{font-size:clamp(42px,6vw,76px);font-weight:700;line-height:.98;margin-top:20px;text-wrap:balance}.first p{font-size:18px;max-width:42ch;margin:14px 0 20px}
+.pick{display:block;width:100%;max-width:500px;text-align:left;border:0;padding:16px 20px}.pick b{display:block;font:600 21px/1.2 var(--head);margin:2px 0}.pick:hover{transform:translateY(-2px)}.pick{transition:transform .15s}
+#radar{width:100%;max-width:540px;display:block;margin:auto;overflow:visible}#radar text{font:600 13px Figtree,Segoe UI,sans-serif;fill:var(--ink)}
+#radar .ring{fill:light-dark(#fff,#8f9bff);fill-opacity:light-dark(.3,.1);stroke:light-dark(#fff,#a5b0ff);stroke-opacity:.75;fill-opacity:.17}
+#radar .dot{cursor:pointer;transition:opacity .2s}#radar .off{opacity:.13}#radar .dot:hover circle:last-of-type{stroke-width:5}
+#sweep{fill:light-dark(#fff,#a5b0ff);opacity:.22;animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* widgets */
+.widgets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:-52px;position:relative}
+.w{padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-height:190px}.w h3{font-size:18px}.w p{margin:0;font-size:15px;line-height:1.45}.w .foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.w button{border:0;border-radius:99px;min-height:44px;padding:0 16px;background:light-dark(#ffffffb0,#ffffff1f);font-weight:600}.w button:hover{background:light-dark(#fff,#ffffff33)}
+.w1{background:var(--mint)}.w2{background:var(--butter)}.w3{background:var(--pink)}.w4{background:var(--ice)}
+.goal{display:flex;gap:14px;align-items:center}.goal svg{width:84px;flex:none}.goal text{font:700 24px var(--head);fill:var(--ink)}.w button.round{width:44px;padding:0;font-size:20px}
+#clock{font:700 46px/1 var(--head);font-variant-numeric:tabular-nums}
+/* filters */
+.tabs{display:flex;flex-wrap:wrap;gap:3px;overflow-x:auto;margin-top:34px;scrollbar-width:none}
+.tabs button{flex:none;border:0;border-radius:99px;background:none;min-height:44px;padding:0 12px;color:var(--soft);font-weight:600}.tabs button:hover{background:var(--tint)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tabs span{margin-left:6px;opacity:.7;font-variant-numeric:tabular-nums}
+#filters{padding:18px;margin:12px 0 20px}.find{display:flex;gap:10px;flex-wrap:wrap}
+input[type=search],select{height:48px;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px;font-size:16px;width:100%}
+.find input{flex:1 1 260px;width:auto}.find label{flex:0 1 210px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{border:1.5px solid var(--line);border-radius:99px;background:none;min-height:42px;padding:0 15px;font-weight:600;font-size:15px}.chips button:hover{border-color:var(--act)}
+.chips button span{color:var(--soft);font-weight:500;margin-left:6px}.chips button[aria-pressed=true]{background:var(--act);color:var(--act-ink);border-color:var(--act)}.chips [aria-pressed=true] span{color:inherit}
+.chips .none{opacity:.5}
+summary{font-weight:600;color:var(--act);padding:10px 0;margin-top:8px;width:max-content}.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.more label{font-size:14px;font-weight:600;color:var(--soft)}.more select{display:block;margin-top:4px;color:var(--ink);font-weight:400}.more input{width:100%;height:48px;margin:4px 0 0;display:block;accent-color:#6475ff}
+.found{display:flex;align-items:center;gap:12px;min-height:44px}.found p{margin:0;font-weight:600}
+/* jobs */
+.board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start;padding-bottom:64px}
+#list{display:grid;gap:10px}.row{display:block;width:100%;text-align:left;border:2px solid transparent;border-radius:20px;background:var(--card);padding:15px 18px}
+.row:hover{border-color:var(--line)}.row[aria-current=true]{border-color:var(--act)}
+.row b{display:block;font:600 18px/1.25 var(--head);overflow-wrap:anywhere}.row small{display:block;font-size:14px;color:var(--soft);margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.tags span,.st{border-radius:99px;padding:3px 11px;font-size:13px;font-weight:600;background:var(--tint)}.st{display:inline-block}
+.tags .eligible,.st.eligible{background:var(--mint);color:var(--good)}.tags .almost,.st.almost{background:var(--butter);color:var(--warm)}.tags .blocked,.st.blocked{background:var(--pink);color:var(--bad)}
+li.blocked{color:var(--bad)}li.almost{color:var(--warm)}
+#more{margin-top:14px}.btn{display:inline-flex;align-items:center;min-height:46px;border-radius:99px;padding:0 20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--act)}.btn.main,.btn[aria-pressed=true]{background:var(--act);color:var(--act-ink);border-color:var(--act)}
+#job{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:28px;overflow-wrap:anywhere}
+@media(min-width:861px){#job .facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#job h2{font-size:clamp(27px,2.8vw,36px);margin:12px 0 8px}#job h3{font-size:19px;margin:26px 0 8px}#job p{margin:6px 0}#job ul{margin:0;padding-left:20px}#job li{margin:5px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px;margin:18px 0}.facts div{background:var(--bg);border-radius:16px;padding:10px 14px}.facts dt{font-size:13px;color:var(--soft)}.facts dd{margin:0;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.sk{display:flex;flex-wrap:wrap;gap:6px}.sk span{border-radius:99px;padding:5px 13px;font-size:14px;background:var(--mint);color:var(--good);font-weight:600}.sk .no{background:var(--butter);color:var(--warm)}
 .text{white-space:pre-line;font-size:15px;color:var(--soft)}.back{display:none}.hint{font-size:14px;color:var(--soft)}
-.learn{background:var(--mist)}.learn .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);padding-block:52px}
-.learn .one{grid-column:1/-1}.bar{display:grid;grid-template-columns:minmax(0,150px) 1fr 34px;gap:12px;align-items:center;margin-top:13px;font-size:15px}
-.bar i{display:block;height:16px;background:var(--band);border-radius:0 5px 5px 0}.bar b{text-align:right}
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.learn>div{padding:28px}.learn .one{grid-column:1/-1}
+.bar{display:grid;grid-template-columns:minmax(0,150px) 1fr 34px;gap:12px;align-items:center;margin-top:13px;font-size:15px}.bar i{display:block;height:18px;border-radius:99px;background:linear-gradient(90deg,#7c8cff,#7fd0ff)}.bar b{text-align:right}
 .un{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:13px 0}.un b{font:600 18px var(--head)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}footer{padding-block:30px;font-size:14px;color:var(--soft)}
-#lock{min-height:100vh;display:grid;place-content:center;padding:24px;background:var(--band);color:var(--on)}#lock p{max-width:42ch;font-size:17px}
-@media(max-width:520px){#radar text{font-size:18px}}
-@media(max-width:860px){.first{grid-template-columns:minmax(0,1fr);gap:20px}.board{display:block}
-#job{display:none;position:fixed;inset:0;z-index:5;max-height:none;border:0;border-radius:0;background:var(--bg);padding:16px 18px 40px}
-.open #job{display:block}.open{overflow:hidden}.back{display:inline-flex;margin-bottom:14px}.learn .band{grid-template-columns:minmax(0,1fr)}.filters select{flex:1 1 140px}}
+#lock{min-height:100vh;display:grid;place-content:center;padding:24px;background:linear-gradient(165deg,var(--sky1),var(--sky2) 55%,var(--sky3))}#lock p{max-width:42ch;font-size:18px}
+.bit{position:fixed;width:11px;height:11px;border-radius:3px;pointer-events:none;z-index:9}
+@media(max-width:520px){#radar text{font-size:18px}#date{display:none}}
+@media(max-width:1000px){.widgets{grid-template-columns:repeat(4,250px);overflow-x:auto;margin-inline:-16px;padding:0 16px 14px;scrollbar-width:none}}
+@media(max-width:860px){#orb{transform:translate(380px,72px) scale(.65)}.tabs{flex-wrap:nowrap}.first{grid-template-columns:minmax(0,1fr)}.board{display:block}.chips{display:grid;grid-template-rows:auto auto auto;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;margin-inline:-18px;padding-inline:18px;scrollbar-width:none}.chips button{flex:none}
+#job{display:none;position:fixed;inset:0;z-index:5;max-height:none;border-radius:0;padding:16px 18px 40px}.open #job{display:block}.open{overflow:hidden}.back{display:inline-flex;margin-bottom:14px}
+.learn{grid-template-columns:minmax(0,1fr)}.learn>div{padding:22px}.find label{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="lock"><h1 id="lock-title">Opening…</h1><p id="lock-text"></p></main>
 <div id="site" hidden>
-<header class="hero"><div class="band"><div class="top"><b>Job radar</b><span id="date"></span></div>
-<div class="first"><div><h1 id="title"></h1><p id="sum"></p><button class="pick" id="pick" hidden></button></div>
+<header class="hero"><svg class="scene" viewBox="0 0 1400 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g id="orb"><circle class="orb" cx="640" cy="118" r="52"/><g class="crater"><circle cx="624" cy="104" r="11"/><circle cx="655" cy="132" r="15"/><circle cx="652" cy="95" r="6"/></g></g><g id="stars" fill="#fff"></g>
+<g class="cloud c1"><path d="M60 210a34 34 0 0 1 36-34 50 50 0 0 1 94-14 40 40 0 0 1 62 48z"/><path d="M1130 120a28 28 0 0 1 30-28 42 42 0 0 1 78-10 34 34 0 0 1 52 38z"/></g>
+<g class="cloud c2"><path d="M500 330a30 30 0 0 1 32-30 46 46 0 0 1 86-12 36 36 0 0 1 56 42z"/></g>
+<path class="cloud" d="M0 560q120-70 250-22 110-80 260-12 130-60 270 6 140-78 290-6 150-60 330 10v84H0z"/></svg>
+<div class="band"><div class="top"><b>Job radar</b><span id="date"></span><button id="theme" aria-label="Change between light and dark"><i></i><span id="theme-name"></span></button></div>
+<div class="first"><div><div class="hi"><button id="buddy" aria-label="Get a tip from Pip"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 20V9" stroke="#4353e0" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="8" r="6" fill="#ff8fc0"/>
+<path d="M50 18c26 0 38 18 38 42 0 22-14 32-38 32S12 82 12 60c0-24 12-42 38-42z" fill="#7c8cff"/><path d="M50 18c26 0 38 18 38 42 0 22-14 32-38 32 20-8 28-20 28-38S70 24 50 18z" fill="#6273ef"/><ellipse cx="48" cy="56" rx="29" ry="23" fill="#fff"/>
+<g class="eyes" fill="#1c1b3a"><circle cx="38" cy="54" r="5.5"/><circle cx="58" cy="54" r="5.5"/><circle cx="40" cy="52" r="1.8" fill="#fff"/><circle cx="60" cy="52" r="1.8" fill="#fff"/></g><path d="M42 64q6 6 12 0" fill="none" stroke="#1c1b3a" stroke-width="3" stroke-linecap="round"/><circle cx="29" cy="62" r="4.5" fill="#ffb3d4"/><circle cx="67" cy="62" r="4.5" fill="#ffb3d4"/></svg></button><div id="say" role="status"></div></div>
+<h1 id="title"></h1><p id="sum"></p><button class="pick card" id="pick" hidden></button></div>
 <svg id="radar" viewBox="-300 -290 600 580" role="group" aria-label="Every job. The closer to the middle, the better it matches you."></svg></div></div></header>
-<main class="band"><div class="tabs" id="tabs" role="group" aria-label="Show"></div>
-<div class="filters" id="filters"><input type="search" id="q" aria-label="Search" placeholder="Search title, company, city or skill">
-<select id="level" aria-label="Level"><option value="">Any level</option></select>
-<select id="country" aria-label="Country"><option value="">Any country</option></select>
-<select id="category" aria-label="Kind of work"><option value="">Any kind of work</option></select>
-<select id="tier" aria-label="Company type"><option value="">Any company</option></select>
-<label><input type="checkbox" id="paid"> Pay stated</label><label><input type="checkbox" id="remote"> Remote</label></div>
-<div class="board"><div><p class="hint" id="n" role="status"></p><div id="list"></div><button class="btn" id="more">Show more</button></div>
-<article id="job" tabindex="-1" aria-label="Job details"></article></div></main>
-<section class="learn"><div class="band"><div id="skills"><h2>What these jobs ask for</h2></div><div id="unlocks"><h2>One skill away</h2></div>
-<div class="one"><h2>Look here too</h2><p>These sites cannot be read automatically, so search them yourself.</p><div class="links" id="links"></div></div></div></section>
-<footer class="band">Matching reads words in the posting and can be wrong, so read the posting before you apply. Saved, applied and hidden jobs are remembered in this browser only.
+<main class="band"><section class="widgets" aria-label="Widgets">
+<div class="w w1 card"><h3>This week's goal</h3><div class="goal"><svg viewBox="0 0 84 84" role="img" id="ring"><circle cx="42" cy="42" r="35" fill="none" stroke="light-dark(#fff,#ffffff22)" stroke-width="10"/><circle id="arc" cx="42" cy="42" r="35" fill="none" stroke="#14b886" stroke-width="10" stroke-linecap="round" pathLength="100" transform="rotate(-90 42 42)"/><text x="42" y="50" text-anchor="middle" id="done"></text></svg><p id="goal-text"></p></div>
+<div class="foot"><button class="round" id="less" aria-label="Lower the goal">−</button><button class="round" id="plus" aria-label="Raise the goal">+</button></div></div>
+<div class="w w2 card"><h3>Focus timer</h3><div id="clock" role="timer">25:00</div><p id="clock-text">One sitting, one good application.</p><div class="foot"><button id="go">Start</button><button id="reset">Reset</button></div></div>
+<div class="w w3 card"><h3>Surprise me</h3><p id="lucky">Cannot decide where to start? Let Pip pick a job that suits you.</p><div class="foot"><button id="roll">Pick a job</button></div></div>
+<div class="w w4 card"><h3>Practice question</h3><p id="ask"></p><div class="foot"><button id="next">Another one</button></div></div></section>
+<div class="tabs" id="tabs" role="group" aria-label="Show"></div>
+<div class="card" id="filters"><div class="find"><input type="search" id="q" aria-label="Search" placeholder="Search title, company, city or skill">
+<label><select id="sort" aria-label="Sort by"><option value="">Best match first</option><option value="score">Most skills matched</option><option value="pay">Pay stated first</option><option value="new">New ones first</option><option value="az">Company A to Z</option></select></label></div>
+<div class="chips" id="chips" role="group" aria-label="Quick filters"></div>
+<details id="panel"><summary>More filters</summary><div class="more" id="selects"></div></details></div>
+<div class="found"><p id="n" role="status"></p><button class="btn" id="clear" hidden>Clear filters</button></div>
+<div class="board"><div><div id="list"></div><button class="btn" id="more">Show more</button></div><article class="card" id="job" tabindex="-1" aria-label="Job details"></article></div>
+<section class="learn"><div class="card" id="skills"><h2>What these jobs ask for</h2></div><div class="card" id="unlocks"><h2>One skill away</h2></div>
+<div class="card one"><h2>Look here too</h2><p>These sites cannot be read automatically, so search them yourself.</p><div class="links" id="links"></div></div></section></main>
+<footer class="band">Matching and filters read words in the posting and can be wrong, so read the posting before you apply. "Office" means the posting does not mention remote or hybrid work. Saved jobs, filters and widgets are remembered in this browser only.
 Tailoring a resume and filling in forms happen in the app on your laptop (start.bat), where your resume stays. <span id="feeds"></span>
 <p>This page is encrypted. Your email link is the key, so do not forward it.</p></footer></div>
 <script type="text/plain" id="box">__BOX__</script>
 <script>
 {
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id), root = document.documentElement;
 const el = (tag, cls, ...kids) => { const x = document.createElement(tag); if (cls) x.className = cls; x.append(...kids.filter(k => k || k === 0).map(k => k.nodeType ? k : String(k))); return x; };
 const out = (text, url, cls) => { const a = el("a", cls, text); a.href = /^https?:/.test(url) ? url : "#"; a.target = "_blank"; a.rel = "noopener"; return a; };
-const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  read(k, other) { try { return JSON.parse(this.get(k)) ?? other; } catch { return other; } } };
 const bytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-const clean = t => t.replace(/^[^\p{L}\p{N}]+/u, "");
+const clean = t => t.replace(/^[^\p{L}\p{N}]+/u, ""), cap = t => t && t[0].toUpperCase() + t.slice(1);
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const day = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("-");
+
+// Light and dark
+const night = matchMedia("(prefers-color-scheme:dark)"), dark = () => root.dataset.theme ? root.dataset.theme === "dark" : night.matches;
+function look() { $("theme-name").textContent = dark() ? "Night" : "Day"; $("stars").style.display = dark() ? "" : "none"; }
+$("theme").onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; store.set("radar-theme", root.dataset.theme); look(); };
+night.addEventListener("change", look);
 
 async function unlock(key) {
   const box = bytes($("box").textContent.trim());
@@ -111,93 +159,131 @@ async function begin() {
   $("lock-text").textContent = "Open it with the button at the top of your latest job email. That link holds the key.";
 }
 
+const TIPS = ["Apply to one job before you polish anything else. Momentum helps.", "Almost there counts. Most people apply without every skill.", "Put your best project first. Recruiters skim.",
+  "Numbers stand out: users, speed, marks, stars.", "Following up after a week is polite, not pushy.", "A short README makes a project look twice as good.", "Water break? You have earned it."];
+const ASK = ["Tell me about yourself in one minute.", "Which project are you proudest of, and what was hard about it?", "How does a hash map work, and when is it slow?", "Tell me about a bug that took you a long time to find.",
+  "What happens when you type a web address and press Enter?", "Explain an array and a linked list to a friend.", "How would you find the first repeated letter in a word?", "Tell me about a time you disagreed with a teammate.",
+  "What is an index in a database, and what does it cost?", "How do you test your own code?", "Why this company, and why this role?", "What did you learn last month?", "What is the difference between a process and a thread?", "How would you design a link shortener?"];
+
 function start(data, wanted) {
   const {jobs, labels, tiers} = data, byId = new Map(jobs.map(j => [j.id, j]));
-  let marks = {}; try { marks = JSON.parse(store.get("radar-marks")) || {}; } catch {}
-  let tab = "", current = null, limit = 40;
+  const marks = store.read("radar-marks", {}), dates = store.read("radar-dates", {});
+  let tab = "", current = null, limit = 30;
   const count = s => jobs.filter(j => j.status === s).length;
-  const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
 
   // First screen
-  const fit = count("eligible"), near = count("almost"), fresh = jobs.filter(j => j.today).length;
+  const fit = count("eligible"), near = count("almost"), fresh = jobs.filter(j => j.today).length, hour = new Date().getHours();
   $("date").textContent = data.date;
   $("title").textContent = !data.profile ? plural(jobs.length, "open job") : fit ? plural(fit, "job") + (fit === 1 ? " fits you" : " fit you") : near ? plural(near, "job") + " almost " + (near === 1 ? "fits" : "fit") + " you" : "No close matches today";
-  $("sum").textContent = (data.profile && fit ? `${near} more ${near === 1 ? "is" : "are"} almost there. ` : "") + `${jobs.length} open early-career jobs in all, ${fresh} of them in today's email.`
-    + (data.profile ? "" : " Add your profile to see which ones fit you.");
+  $("sum").textContent = (data.profile && fit ? `${near} more ${near === 1 ? "is" : "are"} almost there. ` : "") + `${jobs.length} open early-career jobs in all, ${fresh} of them in today's email.` + (data.profile ? "" : " Add your profile to see which ones fit you.");
   const best = jobs.find(j => j.today && j.status === "eligible") || jobs.find(j => j.status === "eligible");
   if (best) { $("pick").hidden = false; $("pick").append("Top pick", el("b", "", best.title), [best.employer, best.location].filter(Boolean).join(" · ")); $("pick").onclick = () => open(best, true); }
   $("feeds").textContent = `${data.feeds} job feeds checked.`;
-
-  // Radar: ring = match, direction = kind of work
+  $("say").textContent = (hour < 5 ? "Up late? " : hour < 12 ? "Good morning! " : hour < 17 ? "Good afternoon! " : "Good evening! ") + "I'm Pip. Tap me for a tip.";
+  let tip = Math.floor(Math.random() * TIPS.length);
+  $("buddy").onclick = () => { $("say").textContent = TIPS[tip++ % TIPS.length]; if (!calm) $("buddy").firstElementChild.animate([{transform: "scale(1,1)"}, {transform: "scale(1.12,.86)"}, {transform: "scale(.94,1.1)"}, {transform: "scale(1,1)"}], 420); };
+  const eyes = document.querySelector(".eyes");
+  if (!calm) addEventListener("pointermove", e => { const b = $("buddy").getBoundingClientRect(), x = e.clientX - b.x - b.width / 2, y = e.clientY - b.y - b.height / 2, d = Math.hypot(x, y) || 1; eyes.setAttribute("transform", `translate(${4 * x / d} ${3 * y / d})`); }, {passive: true});
   const NS = "http://www.w3.org/2000/svg";
   const svg = (tag, at, text) => { const x = document.createElementNS(NS, tag); for (const k in at) x.setAttribute(k, at[k]); if (text) x.textContent = text; return x; };
+  for (let i = 1; i < 90; i++) if (i * 397 % 1400 > 590 || i * 211 % 430 < 90) $("stars").append(svg("circle", {cx: i * 397 % 1400, cy: i * 211 % 430, r: i % 7 ? 1.3 : 2.6, opacity: .35 + i % 5 / 8}));
+
+  // Radar: ring = match, direction = kind of work
   const rings = ["eligible", "almost", "check", "stretch", "blocked"].filter(s => count(s)), core = 88, step = (235 - core) / Math.max(1, rings.length - 1);
   const edge = i => core + step * i;  // the middle ring is wider, so its dots and label have room
   for (let i = rings.length; i--;) $("radar").append(svg("circle", {class: "ring", r: edge(i)}));
-  const kinds = [...new Set(jobs.map(j => j.category))].sort(), slots = {}, totals = {};
+  if (rings.length) { const R = edge(rings.length - 1); $("radar").append(svg("path", {id: "sweep", d: `M0 0L0 ${-R}A${R} ${R} 0 0 1 ${R * .64} ${-R * .768}Z`})); }
+  const kinds = [...new Set(jobs.map(j => j.category))].sort(), slots = {}, totals = {}, dots = new Map();
   const slot = j => j.status + "|" + j.category;
   jobs.forEach(j => totals[slot(j)] = (totals[slot(j)] || 0) + 1);
   const wide = 2 * Math.PI / (kinds.length || 1);
   kinds.forEach((k, i) => { const a = wide * (i + .5) - Math.PI / 2, c = Math.cos(a);
-    $("radar").append(svg("text", {x: c * 252, y: Math.sin(a) * 258 + 4, "text-anchor": Math.abs(c) < .3 ? "middle" : c > 0 ? (c > .8 ? "end" : "start") : (c < -.8 ? "start" : "end"), ...(Math.abs(c) > .8 ? {x: Math.sign(c) * 298, y: Math.sin(a) * 258 - 14} : {})}, k)); });
-  const LOOK = {eligible: {r: 10, fill: "var(--sun)", stroke: "#0b1410"}, almost: {r: 8, fill: "#fff", stroke: "#0b1410"}, check: {r: 6, fill: "var(--band)", stroke: "var(--on)"},
-    stretch: {r: 5, fill: "var(--on)", stroke: "var(--band)"}, blocked: {r: 4, fill: "var(--on)", stroke: "var(--band)"}};
+    $("radar").append(svg("text", {x: c * 256, y: Math.sin(a) * 258 + (Math.abs(c) > .8 ? -14 : 4), "text-anchor": Math.abs(c) < .3 ? "middle" : c > 0 ? "start" : "end"}, k)); });
+  const LOOK = {eligible: {r: 10, fill: "#14b886"}, almost: {r: 8, fill: "#ffc53d"}, check: {r: 6.5, fill: "#5b8cff"}, stretch: {r: 5.5, fill: "#b28dff"}, blocked: {r: 4.5, fill: "#ff7fa8"}};
   const crowd = jobs.length > 150 ? .65 : 1;
   for (const j of [...jobs].reverse()) {
     const n = slots[slot(j)] = (slots[slot(j)] || 0) + 1, total = totals[slot(j)], ring = rings.indexOf(j.status);
     const a = wide * (kinds.indexOf(j.category) + .08 + .84 * (n - .5) / total) - Math.PI / 2, r = ring ? edge(ring) - step * (.5 + (total > 3 ? [-.24, .24, 0][n % 3] : 0)) : total > 3 ? [28, 56, 42][n % 3] : 44;
-    const x = Math.cos(a) * r, y = Math.sin(a) * r, look = LOOK[j.status], g = svg("g", {class: "dot"});
-    g.append(svg("title", {}, `${j.title}, ${j.employer} (${labels[j.status]})`), svg("circle", {cx: x, cy: y, r: 13, fill: "transparent"}),
-      svg("circle", {cx: x, cy: y, "stroke-width": 2, ...look, r: look.r * crowd}));
-    g.onclick = () => open(j, true); $("radar").append(g);
+    const x = Math.cos(a) * r, y = Math.sin(a) * r, g = svg("g", {class: "dot"});
+    g.append(svg("title", {}, `${j.title}, ${j.employer} (${labels[j.status]})`), svg("circle", {cx: x, cy: y, r: 13, fill: "transparent"}), svg("circle", {cx: x, cy: y, stroke: "#fff", "stroke-width": 2, fill: LOOK[j.status].fill, r: LOOK[j.status].r * crowd}));
+    g.onclick = () => open(j, true); dots.set(j, g); $("radar").append(g);
   }
-  rings.forEach((s, i) => $("radar").append(svg("text", {y: 15 - edge(i), "text-anchor": "middle", style: "font-weight:600;paint-order:stroke;stroke:var(--band);stroke-width:5px"}, labels[s])));
-
-  const fitLabels = () => $("radar").querySelectorAll("text").forEach(t => { const b = t.getBBox(), by = Math.max(0, -298 - b.x) - Math.max(0, b.x + b.width - 298);
-    if (by) t.setAttribute("x", +(t.getAttribute("x") || 0) + by); });
+  rings.forEach((s, i) => $("radar").append(svg("text", {y: 15 - edge(i), "text-anchor": "middle", style: "paint-order:stroke;stroke:var(--sky2);stroke-width:5px;pointer-events:none"}, labels[s])));
+  const fitLabels = () => $("radar").querySelectorAll("text").forEach(t => { const b = t.getBBox(), by = Math.max(0, -298 - b.x) - Math.max(0, b.x + b.width - 298); if (by) t.setAttribute("x", +(t.getAttribute("x") || 0) + by); });
   fitLabels(); document.fonts.ready.then(fitLabels); addEventListener("resize", fitLabels);
 
-  // Filters
-  for (const key of ["level", "category"]) [...new Set(jobs.map(j => j[key]))].sort().forEach(v => $(key).add(new Option(v[0].toUpperCase() + v.slice(1), v)));
-  [...new Set(jobs.flatMap(j => j.countries))].sort().forEach(v => $("country").add(new Option(v, v)));
-  for (const t in tiers) if (jobs.some(j => j.tier === t)) $("tier").add(new Option(clean(tiers[t]), t));
+  // Quick filters. Those that share a group widen the search (remote or hybrid); different groups narrow it.
+  const CHIPS = [["Fresher / new grad", "level", j => j.level === "entry"], ["Internship", "level", j => j.level === "internship"],
+    ["Remote / online", "place", j => j.place === "Remote"], ["Hybrid", "place", j => j.place === "Hybrid"], ["Office", "place", j => j.place === "Office"],
+    ["In " + data.home, "home", j => j.local], ["Abroad", "home", j => j.countries.length && !j.local], ["Country not stated", "home", j => !j.countries.length], ["No visa needed", "visa", j => j.novisa], ["Helps with visa", "visa", j => j.visahelp],
+    ["No experience asked", "exp", j => j.noexp], ["Pay stated", "pay", j => j.pay], ["Top company", "tier", j => j.tier === "top"], ["Startup", "tier", j => j.tier === "startup"],
+    ["Part-time", "time", j => j.parttime], ["May lead to a full-time job", "leads", j => j.leads], ["I have every skill", "skills", j => j.have.length && !j.missing.length], ["New", "new", j => j.new], ["No warnings", "safe", j => !j.warnings.length]];
+  const values = f => [...new Set(jobs.flatMap(f))].filter(Boolean).sort();
+  const SELECTS = [["Kind of work", j => [j.category]], ["Skill", j => j.skills], ["Country", j => j.countries], ["Company", j => [j.employer]], ["Company type", j => [clean(tiers[j.tier])]], ["Starts", j => [j.season]]];
+  const kept = store.read("radar-filters", {}), on = new Set(CHIPS.map(c => c[0]).filter(c => kept.on?.includes(c)));
+  SELECTS.forEach(([name, f], i) => { const s = el("select"); s.id = "s" + i; s.add(new Option("Any", "")); values(f).forEach(v => s.add(new Option(v, v))); s.value = kept.picks?.[i] || ""; if (s.selectedIndex < 0) s.value = ""; $("selects").append(el("label", "", name, s)); });
+  const least = el("input"); least.type = "range"; least.id = "least"; least.max = 100; least.step = 10; least.value = kept.least || 0;
+  const leastName = el("span"); $("selects").append(el("label", "", leastName, least));
+  $("sort").value = kept.sort || ""; if ($("sort").selectedIndex < 0) $("sort").value = "";
+  $("panel").open = !!(kept.picks?.some(Boolean) || +least.value);
   const TABS = [["", "All", j => marks[j.id] !== "Hidden"], ["today", "In today's email", j => j.today && marks[j.id] !== "Hidden"],
-    ...Object.keys(labels).filter(count).map(s => [s, labels[s], j => j.status === s && marks[j.id] !== "Hidden"]),
-    ...["Saved", "Applied", "Hidden"].map(m => [m, m, j => marks[j.id] === m])];
-  function tabs() {
-    const at = $("tabs").scrollLeft;
-    $("tabs").replaceChildren(...TABS.map(([id, name, test]) => { const b = el("button", "", name, el("span", "", jobs.filter(test).length));
-      b.setAttribute("aria-pressed", tab === id); b.onclick = () => { tab = id; limit = 40; show(); }; return b; }));
-    $("tabs").scrollLeft = at;
+    ...Object.keys(labels).filter(count).map(s => [s, labels[s], j => j.status === s && marks[j.id] !== "Hidden"]), ...["Saved", "Applied", "Hidden"].map(m => [m, m, j => marks[j.id] === m])];
+  const picks = () => SELECTS.map((_, i) => $("s" + i).value);
+  function matches(skip) {  // skip: leave one chip group out, to count what its chips would give
+    const q = $("q").value.trim().toLowerCase(), chosen = picks(), test = TABS.find(t => t[0] === tab)[2], groups = {};
+    for (const [name, group, f] of CHIPS) if (on.has(name) && group !== skip) (groups[group] ||= []).push(f);
+    return jobs.filter(j => test(j) && (!q || [j.title, j.company, j.employer, j.location, j.category, j.place, ...j.skills, ...j.have, ...j.missing].join(" ").toLowerCase().includes(q))
+      && Object.values(groups).every(fs => fs.some(f => f(j))) && SELECTS.every(([, f], i) => !chosen[i] || f(j).includes(chosen[i])) && j.score >= +least.value);
+  }
+  const SORTS = {score: (a, b) => b.score - a.score, pay: (a, b) => !a.pay - !b.pay, new: (a, b) => b.new - a.new, az: (a, b) => a.employer.localeCompare(b.employer)};
+  function buttons(box, rows) {  // keeps the scroll position and the keyboard focus
+    const at = box.scrollLeft, had = [...box.children].indexOf(document.activeElement);
+    box.replaceChildren(...rows.map(([name, n, pressed, click]) => { const b = el("button", n ? "" : "none", name, el("span", "", n)); b.setAttribute("aria-pressed", pressed); b.onclick = click; return b; }));
+    box.scrollLeft = at; if (had >= 0) box.children[had]?.focus({preventScroll: true});
   }
   function show() {
-    tabs();
-    const q = $("q").value.trim().toLowerCase(), test = TABS.find(t => t[0] === tab)[2];
-    const rows = jobs.filter(j => test(j) && [j.title, j.company, j.employer, j.location, ...j.have, ...j.missing].join(" ").toLowerCase().includes(q)
-      && ["level", "category", "tier"].every(k => !$(k).value || j[k] === $(k).value) && (!$("country").value || j.countries.includes($("country").value))
-      && (!$("paid").checked || j.pay) && (!$("remote").checked || j.remote));
-    $("n").textContent = rows.length ? plural(rows.length, "job") : "No jobs here. Try another tab or clear the filters.";
+    buttons($("tabs"), TABS.map(([id, name, test]) => [name, jobs.filter(test).length, tab === id, () => { tab = id; limit = 30; show(); }]));
+    buttons($("chips"), CHIPS.map(([name, group, f]) => [name, matches(group).filter(f).length, on.has(name), () => { on.has(name) ? on.delete(name) : on.add(name); limit = 30; show(); }]));
+    leastName.textContent = +least.value ? `At least ${least.value}% of the skills` : "Any skill match";
+    const rows = matches(); if ($("sort").value) rows.sort(SORTS[$("sort").value]);
+    const used = on.size + picks().filter(Boolean).length + !!+least.value + !!$("q").value.trim();
+    $("n").textContent = rows.length ? plural(rows.length, "job") : "No jobs fit all of that. Take a filter off.";
+    $("clear").hidden = !used; $("clear").textContent = used === 1 ? "Clear 1 filter" : `Clear ${used} filters`;
+    const kept = new Set(rows); dots.forEach((g, j) => g.classList.toggle("off", !kept.has(j)));
     $("list").replaceChildren(...rows.slice(0, limit).map(j => {
-      const b = el("button", "row", el("b", "", j.title), el("small", "", [j.employer, j.location].filter(Boolean).join(" · ")),
-        el("em", "", el("span", j.status, labels[j.status]), j.pay && el("span", "", j.pay), marks[j.id] && el("span", "", marks[j.id])));
+      const b = el("button", "row", el("b", "", j.title), el("small", "", [j.employer, j.location].filter(Boolean).join(" · ")), el("div", "tags", el("span", j.status, labels[j.status]), el("span", "", j.place), el("span", "", j.level === "entry" ? "Fresher" : "Internship"), j.pay && el("span", "", j.pay), marks[j.id] && el("span", "", marks[j.id])));
       b.dataset.id = j.id; b.setAttribute("aria-current", j === current); b.onclick = () => open(j, true); return b; }));
     $("more").hidden = rows.length <= limit;
+    store.set("radar-filters", JSON.stringify({on: [...on], picks: picks(), least: least.value, sort: $("sort").value}));
     return rows;
   }
+  $("filters").oninput = () => { limit = 30; show(); };
+  $("more").onclick = () => { limit += 30; show(); };
+  $("clear").onclick = () => { on.clear(); SELECTS.forEach((_, i) => $("s" + i).value = ""); least.value = 0; $("q").value = ""; show(); $("q").focus({preventScroll: true}); };
 
   // One job
-  const list = (title, items, cls) => items.length ? [el("h3", "", title), el("ul", cls, ...items.map(t => t.nodeType ? t : el("li", "", t)))] : [];
+  const list = (title, items, cls) => items.length ? [el("h3", "", title), el("ul", "", ...items.map(t => t.nodeType ? t : el("li", cls, t)))] : [];
   const fact = (name, value) => el("div", "", el("dt", "", name), el("dd", "", value));
-  function mark(j, name) { if (marks[j.id] === name) delete marks[j.id]; else marks[j.id] = name; store.set("radar-marks", JSON.stringify(marks)); show(); open(j); }
+  function mark(j, name, at) {
+    if (marks[j.id] === name) delete marks[j.id]; else marks[j.id] = name;
+    if (marks[j.id] === "Applied") { dates[j.id] = day(new Date()); party(at); $("say").textContent = "You applied! I'm proud of you."; } else delete dates[j.id];
+    store.set("radar-marks", JSON.stringify(marks)); store.set("radar-dates", JSON.stringify(dates)); goal(); show(); open(j);
+  }
+  function party(at) {
+    if (calm || !at) return;
+    const b = at.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y;
+    for (let i = 0; i < 26; i++) { const p = el("i", "bit"); p.style.cssText = `left:${x}px;top:${y}px;background:${["#7c8cff", "#ff8fc0", "#ffc53d", "#14b886", "#7fd0ff"][i % 5]}`; document.body.append(p);
+      const dx = (Math.random() - .5) * 340, up = 90 + Math.random() * 150;
+      p.animate([{transform: "none", opacity: 1}, {transform: `translate(${dx * .6}px,${-up}px) rotate(200deg)`, opacity: 1, offset: .4}, {transform: `translate(${dx}px,140px) rotate(600deg)`, opacity: 0}], {duration: 1300, easing: "ease-out"}).onfinish = () => p.remove(); }
+  }
   function open(j, byHand) {
     const moved = j !== current; current = j;
     const back = el("button", "btn back", "← Back to jobs"); back.onclick = shut;
-    const buttons = [["Saved", "Save"], ["Applied", "I applied"], ["Hidden", "Hide"]].map(([name, text]) => { const b = el("button", "btn", marks[j.id] === name ? name + " ✓" : text);
-      b.setAttribute("aria-pressed", marks[j.id] === name); b.onclick = () => mark(j, name); return b; });
+    const acts = [["Saved", "Save"], ["Applied", "I applied"], ["Hidden", "Hide"]].map(([name, text]) => { const b = el("button", "btn", marks[j.id] === name ? name + " ✓" : text); b.setAttribute("aria-pressed", marks[j.id] === name); b.onclick = () => mark(j, name, b); return b; });
     const skills = el("div", "sk", ...j.have.map(s => el("span", "", "✓ " + s)), ...j.missing.map(s => el("span", "no", "Learn " + s)));
-    $("job").replaceChildren(...[back, el("div", "st " + j.status, labels[j.status]), el("h2", "", j.title), el("p", "", [j.employer, j.location].filter(Boolean).join(" · ")),
-      el("div", "acts", out("View and apply", j.link, "btn main"), ...buttons),
-      el("dl", "facts", fact("Pay", j.pay || "Not stated"), fact("Level", j.level[0].toUpperCase() + j.level.slice(1)), fact("Kind of work", j.category), fact("Company", clean(tiers[j.tier]))),
+    $("job").replaceChildren(...[back, el("div", "", el("span", "st " + j.status, labels[j.status])), el("h2", "", j.title), el("p", "", [j.employer, j.location].filter(Boolean).join(" · ")),
+      el("div", "acts", out("View and apply", j.link, "btn main"), ...acts),
+      el("dl", "facts", fact("Pay", j.pay || "Not stated"), fact("Where you work", j.place), fact("Level", j.level === "entry" ? "Fresher / new grad" : "Internship"), fact("Kind of work", j.category), fact("Company", clean(tiers[j.tier])), ...(j.season ? [fact("Starts", j.season)] : [])),
       ...list("Be careful", j.warnings, "blocked"), ...list("What blocks you", j.blockers, "blocked"),
       ...(j.have.length || j.missing.length ? [el("h3", "", "Your skills for this job"), skills] : []), ...list("Gaps", j.gaps, "almost"),
       ...list("What to do", j.advice.map(a => el("li", "", a.text + " ", a.link && out("Free guide", a.link)))), ...list("Good to know", j.notes),
@@ -207,20 +293,45 @@ function start(data, wanted) {
     document.querySelectorAll(".row").forEach(b => b.setAttribute("aria-current", b.dataset.id === j.id));
     if (moved) $("job").scrollTop = 0;
     if (!byHand) return;
-    if (matchMedia("(max-width:860px)").matches) { if (!document.documentElement.classList.contains("open")) { history.pushState("job", ""); document.documentElement.classList.add("open"); } }
-    else if ($("job").getBoundingClientRect().top > innerHeight * .5) $("filters").scrollIntoView();
+    if (matchMedia("(max-width:860px)").matches) { if (!root.classList.contains("open")) { history.pushState("job", ""); root.classList.add("open"); } }
+    else { const y = $("job").getBoundingClientRect().top; if (y > innerHeight * .5 || y < -50) $("filters").scrollIntoView({behavior: calm ? "auto" : "smooth"}); }
     $("job").focus({preventScroll: true});
   }
-  const shut = () => document.documentElement.classList.contains("open") && history.back();
-  addEventListener("popstate", () => { document.documentElement.classList.remove("open"); document.querySelector('.row[aria-current=true]')?.focus({preventScroll: true}); });
+  const shut = () => root.classList.contains("open") && history.back();
+  addEventListener("popstate", () => { root.classList.remove("open"); document.querySelector('.row[aria-current=true]')?.focus({preventScroll: true}); });
   addEventListener("keydown", e => e.key === "Escape" && shut());
   // A link from an email opened while the page is already open
   addEventListener("hashchange", () => { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("k")) location.reload(); });
-  $("filters").oninput = () => { limit = 40; show(); };
-  $("more").onclick = () => { limit += 40; show(); };
+
+  // Widgets
+  let target = Math.min(50, Math.max(1, +store.get("radar-goal") || 5));
+  function goal() {
+    const monday = new Date(); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+    const n = Object.values(dates).filter(d => d >= day(monday)).length, left = target - n;
+    $("done").textContent = n; $("arc").setAttribute("stroke-dasharray", `${Math.min(100, 100 * n / target)} 200`); $("arc").style.opacity = n ? 1 : 0;
+    $("ring").setAttribute("aria-label", `${n} of ${target}`); $("goal-text").textContent = left > 0 ? `of ${plural(target, "application")}. ${left} to go!` : `of ${target}. Goal reached, well done!`;
+  }
+  const aim = by => { target = Math.min(50, Math.max(1, target + by)); store.set("radar-goal", target); goal(); };
+  $("less").onclick = () => aim(-1); $("plus").onclick = () => aim(1); goal();
+  let left = 1500, end = 0, ticking;
+  function tick() {
+    if (end) left = Math.max(0, Math.round((end - Date.now()) / 1000));
+    $("clock").textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    if (end && !left) { clearInterval(ticking); end = 0; $("clock-text").textContent = "Done! Stretch, then take five."; party($("clock")); }
+    $("go").textContent = end ? "Pause" : left && left < 1500 ? "Go on" : "Start"; document.title = end ? $("clock").textContent + " Job radar" : "Job radar";
+  }
+  const fill = () => { left = 1500; $("clock-text").textContent = "One sitting, one good application."; };
+  $("go").onclick = () => { clearInterval(ticking); if (end) { tick(); end = 0; } else { if (!left) fill(); end = Date.now() + left * 1000; ticking = setInterval(tick, 500); } tick(); };
+  $("reset").onclick = () => { clearInterval(ticking); end = 0; fill(); tick(); };
+  let last = null;
+  $("roll").onclick = () => { const free = jobs.filter(j => !marks[j.id]), good = free.filter(j => ["eligible", "almost"].includes(j.status)), pool = good.length ? good : free, others = pool.filter(j => j !== last);
+    last = (others.length ? others : pool)[Math.floor(Math.random() * (others.length || pool.length))];
+    if (!last) return void ($("lucky").textContent = "You have been through every job. Wow."); const j = last, b = el("button", "", "Open it"); b.onclick = () => open(j, true);
+    $("lucky").replaceChildren(el("b", "", j.title), el("br"), j.employer); $("roll").textContent = "Another"; $("roll").parentNode.replaceChildren($("roll"), b); };
+  let ask = Math.floor(Math.random() * ASK.length); const question = () => $("ask").textContent = ASK[ask++ % ASK.length]; $("next").onclick = question; question();
+
   const rows = show();
-  if (byId.has(wanted)) open(byId.get(wanted), true); else if (rows.length) open(best || rows[0]);
-  else $("job").hidden = true;
+  if (byId.has(wanted)) open(byId.get(wanted), true); else if (rows.length) open(rows.includes(best) ? best : rows[0]); else if (best || jobs[0]) open(best || jobs[0]); else $("job").hidden = true;
 
   // Skills and links
   for (const [name, n] of data.skills) { const i = el("i"); i.style.width = 100 * n / data.described + "%"; $("skills").append(el("div", "bar", el("span", "", name), i, el("b", "", n))); }
@@ -229,6 +340,6 @@ function start(data, wanted) {
   if (!data.unlocks.length) $("unlocks").append(el("p", "", "No job is exactly one skill away today."));
   for (const name in data.searches) $("links").append(out(name, data.searches[name], "btn"));
 }
-begin();
+look(); begin();
 }
 </script></body></html>

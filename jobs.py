@@ -329,7 +329,7 @@ def collect(profile, progress=lambda text: None):
     return early, list(tech.values()), len(feeds) - len(failed), failed
 
 
-def make_site(early, shown, working, has_profile, password):
+def make_site(early, shown, working, profile, password):
     """Writes site/index.html. Returns what gives its address, or None when the website is off or could not be made."""
     address = os.getenv("SITE_URL") or ("" if password else (ROOT / "site" / "index.html").as_uri())
     if not address:
@@ -337,7 +337,7 @@ def make_site(early, shown, working, has_profile, password):
     try:
         import website
         key = website.key_from(password or "preview")
-        page = website.make(website.contents(early, shown, working, has_profile), key)
+        page = website.make(website.contents(early, shown, working, bool(profile), (profile or {}).get("home") or "India"), key)
         (ROOT / "site").mkdir(exist_ok=True)
         (ROOT / "site" / "index.html").write_text(page, encoding="utf-8")
         return lambda j=None: website.link(address, key, j)
@@ -358,7 +358,7 @@ def main():
     early, new = ([j for j in rows if j["link"] not in dead] for rows in (early, new))
     address = os.getenv("EMAIL_ADDRESS")
     password = os.getenv("EMAIL_APP_PASSWORD")
-    page = make_site(early, shown, working, bool(profile), password)
+    page = make_site(early, shown, working, profile, password)
     body = report.email_page(shown, early, working, failed, bool(profile), page)
     full = report.full_page(early)
     try:

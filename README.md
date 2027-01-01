@@ -59,7 +59,7 @@ To preview the email without sending it, run `python jobs.py` with no email vari
 
 ### The website
 
-The button at the top of the email opens a website with every job in full detail: a radar of how well each one fits, search and filters, the
+The button at the top of the email opens a website with every job in full detail: a radar of how well each one fits, search, over 20 filters, light and dark mode, a few widgets, the
 whole posting, and Save / I applied / Hide. It works on a phone, with the laptop off. Switch it on once: **Settings → Pages → Build and
 deployment → Source: GitHub Actions**. Until then the email arrives without the button.
 

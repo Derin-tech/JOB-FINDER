@@ -95,10 +95,10 @@ COUNTRIES = {
                      r"bellevue|redmond|san diego|california|texas|washington|north america",
     "Canada": r"canada|toronto|vancouver|montr[eé]al|ottawa|waterloo|calgary|north america",
     "United Kingdom": r"united kingdom|uk|england|scotland|london|manchester|edinburgh|cambridge, uk",
-    "Ireland": r"ireland|dublin|cork", "Germany": r"germany|deutschland|berlin|munich|münchen|hamburg|frankfurt|stuttgart|cologne|köln",
-    "Netherlands": r"netherlands|amsterdam|rotterdam|eindhoven|the hague", "France": r"france|paris",
+    "Ireland": r"ireland|dublin|cork", "Germany": r"germany|deutschland|berlin|munich|münchen|hamburg|frankfurt|stuttgart|darmstadt|cologne|köln",
+    "Netherlands": r"netherlands|nederland|amsterdam|rotterdam|eindhoven|the hague|den haag|utrecht|delft", "France": r"france|paris|toulouse|grenoble|lyon",
     "Spain": r"spain|madrid|barcelona", "Portugal": r"portugal|lisbon|porto", "Italy": r"italy|milan|rome|turin",
-    "Switzerland": r"switzerland|zurich|zürich|geneva|lausanne", "Austria": r"austria|vienna", "Belgium": r"belgium|brussels",
+    "Switzerland": r"switzerland|zurich|zürich|geneva|lausanne|basel", "Austria": r"austria|vienna", "Belgium": r"belgium|brussels",
     "Sweden": r"sweden|stockholm|gothenburg", "Denmark": r"denmark|copenhagen|aarhus", "Norway": r"norway|oslo",
     "Finland": r"finland|helsinki", "Poland": r"poland|warsaw|krakow|kraków|wroclaw", "Czechia": r"czech\w*|prague|brno",
     "Romania": r"romania|bucharest|cluj", "Hungary": r"hungary|budapest", "Serbia": r"serbia|belgrade",
@@ -111,14 +111,19 @@ COUNTRIES = {
     "Brazil": r"brazil|brasil|s[aã]o paulo", "Mexico": r"mexico|guadalajara", "Argentina": r"argentina|buenos aires",
     "Colombia": r"colombia|bogot[aá]", "Costa Rica": r"costa rica", "South Africa": r"south africa|cape town|johannesburg",
     "Egypt": r"egypt|cairo", "Nigeria": r"nigeria|lagos", "Kenya": r"kenya|nairobi", "Turkey": r"turkey|türkiye|istanbul",
+    "Luxembourg": r"luxembourg", "Qatar": r"qatar|doha", "Iceland": r"iceland|reykjav[ií]k", "Armenia": r"armenia|yerevan",
+    "Greece": r"greece|athens", "Estonia": r"estonia|tallinn", "Lithuania": r"lithuania|vilnius", "Latvia": r"latvia|riga",
+    "Bulgaria": r"bulgaria|sofia", "Croatia": r"croatia|zagreb", "Ukraine": r"ukraine|kyiv", "Pakistan": r"pakistan|karachi|lahore",
+    "Bangladesh": r"bangladesh|dhaka", "Sri Lanka": r"sri lanka|colombo", "Nepal": r"nepal|kathmandu",
 }
 COUNTRY_RE = {k: re.compile(rf"(?<!\w)(?:{p})(?!\w)", re.I) for k, p in COUNTRIES.items()}
 ISO = dict(zip("IN US CA GB IE DE NL FR ES PT IT CH AT BE SE DK NO FI PL CZ RO HU RS IL AE SA SG JP KR CN HK TW MY ID "
-               "VN TH PH AU NZ BR MX AR CO CR ZA EG NG KE TR".split(), COUNTRIES))
+               "VN TH PH AU NZ BR MX AR CO CR ZA EG NG KE TR LU QA IS AM GR EE LT LV BG HR UA PK BD LK NP".split(), COUNTRIES))
 STATES = re.compile(r",\s*(A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADL]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|"
                     r"S[CD]|T[NX]|UT|V[AT]|W[AIVY])\b")
 EUROPE = {"Ireland", "Germany", "Netherlands", "France", "Spain", "Portugal", "Italy", "Austria", "Belgium", "Sweden",
-          "Denmark", "Finland", "Poland", "Czechia", "Romania", "Hungary"}
+          "Denmark", "Finland", "Poland", "Czechia", "Romania", "Hungary",
+          "Luxembourg", "Greece", "Estonia", "Lithuania", "Latvia", "Bulgaria", "Croatia"}
 DEGREES = {"bachelor": 1, "master": 2, "phd": 3}
 LABELS = {"eligible": "Eligible", "almost": "Almost there", "stretch": "Bigger skill gap",
           "check": "Check yourself", "blocked": "Not eligible"}
