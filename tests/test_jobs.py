@@ -42,6 +42,7 @@ def test_email_is_short_and_the_rest_waits(tmp_path, monkeypatch):
     company.describe(blocked, "")
     monkeypatch.setattr(jobs, "SEEN_FILE", tmp_path / "seen.json")
     monkeypatch.setattr(jobs, "load_profile", lambda: ME)
+    monkeypatch.setattr(jobs, "closed", lambda j: False)
     monkeypatch.setattr(jobs, "collect", lambda *_: (early + [blocked], [], 1, []))
     monkeypatch.setenv("EMAIL_ADDRESS", "me@example.com"), monkeypatch.setenv("EMAIL_APP_PASSWORD", "x")
     sent = []
@@ -60,6 +61,7 @@ def test_email_is_short_and_the_rest_waits(tmp_path, monkeypatch):
     second = set(json.loads((tmp_path / "seen.json").read_text()))
     assert len(second - first) == report.LIMITS["eligible"] and len(sent) == 2
     assert "8 jobs you fit" in sent[0]["Subject"]
+    assert [x.get_filename() for x in sent[0].iter_attachments()] == ["all_jobs.html", "job_report.pdf"]
 
 
 def test_old_himalayas_posts_are_left_out(monkeypatch):
@@ -73,3 +75,4 @@ def test_old_himalayas_posts_are_left_out(monkeypatch):
 
 def test_rating_gigs_are_not_tech_jobs():
     assert report.category("Shape the Future of AI - Malayalam Talent Hub") is None
+    assert report.category("Test Job") is None and report.category("Mapping Test 1") is None and report.category("Test Engineer") == "QA / Testing"

@@ -121,6 +121,28 @@ def parse(text):
     return {"header": header, "sections": sections}
 
 
+def check(text):
+    """Simple checks that recruiters and application systems care about: [{"ok", "text"}]"""
+    doc, details = parse(text), guess_details(text)
+    titles = " ".join(s["title"] for s in doc["sections"]).lower()
+    points = [l["text"] for s in doc["sections"] for l in s["lines"] if l["bullet"]]
+    measured, words = sum(bool(re.search(r"\d", p)) for p in points), len(text.split())
+    def line(ok, good, fix):
+        return {"ok": bool(ok), "text": good if ok else fix}
+    return [
+        line(details["email"] and details["phone"], "Email and phone are easy to find", "Add both an email address and a phone number at the top"),
+        line(details["linkedin"], "LinkedIn link included", "Add your LinkedIn link"),
+        line(details["github"], "GitHub link included", "Add your GitHub link. For tech jobs it is often opened first"),
+        line("skill" in titles or "technolog" in titles, "Has a skills section", "Add a section headed Skills"),
+        line("project" in titles or "experience" in titles or "intern" in titles, "Shows projects or experience", "Add a section headed Projects with two or three things you built"),
+        line("education" in titles or "academic" in titles, "Has an education section", "Add a section headed Education with your graduation year"),
+        line(len(points) >= 4, f"{len(points)} bullet points", "Describe your work in short bullet points, at least four in total"),
+        line(points and measured * 3 >= len(points), f"{measured} of {len(points)} points have a number",
+             f"Only {measured} of {len(points)} points have a number. Add real ones, such as users, speed, accuracy or team size"),
+        line(150 <= words <= 900, f"Good length ({words} words)", f"{words} words is {'short. Add detail about what you built' if words < 150 else 'long. Aim for one page'}"),
+    ]
+
+
 def relevance(text, wanted):
     return len(match.with_implied(match.skills_in(text)) & wanted)
 

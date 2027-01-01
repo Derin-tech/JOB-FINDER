@@ -1,4 +1,9 @@
-{% extends "base.html" %}{% block body %}<h1>This job is not in your last search</h1>
+{% extends "base.html" %}{% block title %}Getting this job{% endblock %}{% block body %}
+{% if feed %}<h1>Getting this job…</h1>
+<div class="panel" role="status"><p>It is not in the last search on this computer, so the app is reading it from the company's list. This can take up to a minute.</p>
+<form method="post" action="/fetch" id="fetch"><input type="hidden" name="link" value="{{ link }}"><input type="hidden" name="feed" value="{{ feed }}"><button data-busy="Reading…">Get this job</button></form></div>
+<script>addEventListener("load", () => document.getElementById("fetch").requestSubmit());</script>
+{% else %}<h1>This job is not in your last search</h1>
 <div class="panel"><p>The daily email can be newer than the search on this computer, or the job may have closed.</p>
 <div class="row"><form method="post" action="/search"><button data-busy="Searching…">Search again</button></form>
-{% if link.startswith("https://") %}<a href="{{ link }}" target="_blank" rel="noopener">Open the original posting</a>{% endif %}</div></div>{% endblock %}
+{% if link.startswith("https://") %}<a class="button quiet" href="{{ link }}" target="_blank" rel="noopener">Open the original posting</a>{% endif %}</div></div>{% endif %}{% endblock %}

@@ -1,9 +1,9 @@
 <style>
-body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#111827}
+body{font-family:Segoe UI,Arial,sans-serif;background-color:#f4f5fb;color:#111827}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filters input[type=search],.filters select{padding:9px;border:1px solid #9ca3af;border-radius:8px;background:#fff;font:inherit;max-width:100%}
 .filters input[type=search]{flex:1 1 220px}
-.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;margin-bottom:12px;overflow-wrap:anywhere;box-shadow:0 4px 16px #312e810d}
 .card h3{margin:0 0 2px;font-size:16px}.card h3 a{color:#312e81;text-decoration:none}
 .card p{margin:4px 0;font-size:13px;color:#4b5563}
 .card .about{color:#111827;font-weight:600}.card .ok{color:#047857}.card .gap{color:#b45309}.card .bad{color:#b91c1c}
@@ -59,7 +59,7 @@ function card(j) {
     box.append(d);
   }
   const go = el("a", "go", "Should I apply? Tailor my resume →");
-  go.href = app + "/job?link=" + encodeURIComponent(j.link); box.append(go);
+  go.href = app + "/job?link=" + encodeURIComponent(j.link) + (j.feed ? "&feed=" + encodeURIComponent(j.feed) : ""); box.append(go);
   return box;
 }
 function show() {

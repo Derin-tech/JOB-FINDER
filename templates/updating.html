@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Updating{% endblock %}{% block body %}<h1>The app was updated</h1>
+<div class="panel" role="status"><p>Starting the new version. This page reloads by itself in a few seconds.</p></div>
+<script>const wait = async () => { try { if ((await fetch("/progress")).ok) return location.reload(); } catch {} setTimeout(wait, 700); }; setTimeout(wait, 2000);</script>{% endblock %}

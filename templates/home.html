@@ -7,8 +7,11 @@
 document.getElementById("progress").textContent = s.text + "…"; if (!s.running) location.reload(); } catch {} }, 1500);</script>{% endif %}
 {% if reminders %}<div class="panel"><h2>Coming up</h2>{% for r in reminders %}<div><a href="{{ url_for('job_page', link=r.link) }}#track">{{ r.text }}</a></div>{% endfor %}</div>{% endif %}
 {% if found %}
-<p><b>{{ counts.eligible }}</b> you are eligible for · <b>{{ counts.almost }}</b> you almost fit · <a href="/applications"><b>{{ applied }}</b> applied</a></p>
-<div class="row"><form method="post" action="/search"><button class="quiet" data-busy="Searching…" {% if search.running %}disabled{% endif %}>Search again</button></form>
+<div class="tiles"><div class="tile"><b>{{ counts.eligible }}</b><span>you are eligible for</span></div><div class="tile"><b>{{ counts.almost }}</b><span>you almost fit</span></div>
+<div class="tile"><b>{{ counts.values()|sum }}</b><span>jobs found</span></div><a class="tile" href="/applications"><b>{{ applied }}</b><span>applied →</span></a></div>
+{% if counts.values()|sum %}<section class="panel"><h2>How these jobs match you</h2><div class="split" aria-hidden="true">{% for s, c in chart.items() if counts[s] %}<i style="flex:{{ counts[s] }};background:{{ c }}" title="{{ labels[s] }}: {{ counts[s] }}"></i>{% endfor %}</div>
+<div class="key">{% for s, c in chart.items() if counts[s] %}<span><i style="background:{{ c }}"></i>{{ labels[s] }} <b>{{ counts[s] }}</b></span>{% endfor %}</div></section>{% endif %}
+<div class="row"><form method="post" action="/search"><button class="quiet" data-busy="Searching…" {% if search.running %}disabled{% endif %}>Search again</button></form>{% if table %}<a class="button quiet" href="/report.pdf" target="_blank">📊 PDF report</a>{% endif %}
 <span class="muted">Last search: {{ found.date }}, {{ found.feeds }} feeds{% if found.failed %}, {{ found.failed|length }} failed{% endif %}</span></div>
 {% if unlocks %}<div class="panel"><h2>Learn one skill, become eligible for more</h2>
 {% for s, n in unlocks %}<div><b>{{ s }}</b>: {{ n }} more job{{ "s" if n > 1 }}</div>{% endfor %}</div>{% endif %}

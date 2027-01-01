@@ -4,6 +4,7 @@
 <p>{{ [j.employer, j.location, j.level, j.category]|select|join(" · ") }}{% if t.state %} · <b>{{ t.state }}</b>{% endif %}</p>
 <p><b>{{ tier }}</b> · {{ "💰 " ~ j.pay if j.pay else "Pay not stated" }}
 · <a href="https://www.google.com/search?q={{ (j.employer ~ ' company reviews salary')|urlencode }}" target="_blank" rel="noopener">Look up the company</a></p>
+{% if web %}<p><a class="button" href="{{ j.link }}" target="_blank" rel="noopener">View the job posting ↗</a></p>{% endif %}
 {% for w in j.warnings %}<p class="bad">⚠ {{ w }}</p>{% endfor %}
 <section class="panel"><h2>Should you apply?
 <span class="{{ {'eligible':'ok','almost':'gap','blocked':'bad'}.get(j.status, 'muted') }}">{{ labels[j.status] }}</span></h2>
@@ -29,6 +30,12 @@
 <a class="button quiet" href="{{ j.link }}" target="_blank" rel="noopener">Apply by hand</a>{% endif %}
 <form method="post" action="/state">{{ link_field() }}<button class="quiet" name="state" value="Applied">I applied</button></form></div>
 <p class="muted">Autofill adds your contact details and this resume where it recognises the form. It never presses Submit.{% if not j.apply %} This site needs more steps or a sign-in, so expect to do most of it by hand.{% endif %}</p></section>{% endif %}
+<section class="panel" id="letter"><h2>Cover letter and follow-up</h2>
+<p class="muted">Drafts from your resume and this posting. Replace the parts in [brackets] before you send them. Changes here are not saved.</p>
+{% for id, title, text in [("cover", "Cover letter", letter), ("follow", "Follow-up after a week or two of silence", follow_up)] %}<details {{ "open" if loop.first }}><summary>{{ title }}</summary>
+<textarea id="{{ id }}" rows="{{ 13 if loop.first else 9 }}" aria-label="{{ title }}">{{ text }}</textarea><p><button type="button" class="quiet" data-copy="{{ id }}">Copy</button></p></details>{% endfor %}
+<script>for (const b of document.querySelectorAll("[data-copy]")) b.onclick = async () => { const t = document.getElementById(b.dataset.copy);
+try { await navigator.clipboard.writeText(t.value); b.textContent = "Copied ✓"; } catch { t.select(); b.textContent = "Press Ctrl+C"; } setTimeout(() => b.textContent = "Copy", 2000); };</script></section>
 <section class="panel" id="track"><h2>Track this application</h2>
 <form method="post" action="/track">{{ link_field() }}<div class="grid">
 <label class="field">Stage<select name="state"><option value="">Not tracked</option>{% for s in stages %}<option {{ "selected" if t.state == s }}>{{ s }}</option>{% endfor %}</select></label>

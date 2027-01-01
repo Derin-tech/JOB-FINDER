@@ -222,7 +222,7 @@ def fetch(source, company):
 def safe_fetch(line):
     try:
         source, company = line.split()
-        return line, [j | {"source": source} for j in fetch(source, company)]
+        return line, [j | {"source": source, "feed": line} for j in fetch(source, company)]
     except Exception as error:
         print(f"{line}: {type(error).__name__}")
         return line, None
@@ -261,6 +261,40 @@ def load_profile():
     return json.loads(raw) if raw else None
 
 
+def prepare(j):
+    """Adds the role and level. False when it is not a tech job with a web address."""
+    j["category"] = report.category(j["title"])
+    if not j["category"] or not j["link"].startswith("http"):
+        return False
+    j["level"] = match.level(j["title"], j["text"])
+    if not j["level"] and not match.SENIOR.search(j["title"]):
+        j["level"] = j["hint"] or None
+    return True
+
+
+def closed(j):
+    """True only when the site clearly says the posting is gone. Sites that block scripts count as open."""
+    try:
+        with requests.get(j["link"], headers=HEADERS, timeout=10, stream=True) as r:
+            return r.status_code in (404, 410)
+    except requests.RequestException:
+        return False
+
+
+def pick_open(new, has_profile):
+    """Today's jobs for the email, without dead links. Returns them and the links that are dead."""
+    dead, checked = set(), set()
+    for _ in range(3):  # a dead one frees a place for the next best job
+        shown = report.pick([j for j in new if j["link"] not in dead], has_profile)
+        unchecked = [j for j in shown if j["link"] not in checked]
+        if not unchecked:
+            break
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            dead |= {j["link"] for j, gone in zip(unchecked, pool.map(closed, unchecked)) if gone}
+        checked |= {j["link"] for j in unchecked}
+    return [j for j in shown if j["link"] not in dead], dead
+
+
 def collect(profile, progress=lambda text: None):
     """Returns early-career matches, all tech roles, the number of working feeds and the failed feeds."""
     feeds = read_list("companies.txt")
@@ -273,11 +307,7 @@ def collect(profile, progress=lambda text: None):
     tech = {}
     for _, found in results:
         for j in found or []:
-            j["category"] = report.category(j["title"])
-            if j["category"] and j["link"].startswith("http"):
-                j["level"] = match.level(j["title"], j["text"])
-                if not j["level"] and not match.SENIOR.search(j["title"]):
-                    j["level"] = j["hint"] or None
+            if prepare(j):
                 tech[j["link"]] = j
     early = {}
     for j in tech.values():
@@ -307,9 +337,16 @@ def main():
         j["new"] = j["link"] not in seen
     new = [j for j in early if j["new"]]
 
-    shown = report.pick(new, bool(profile))
+    shown, dead = pick_open(new, bool(profile))
+    early, new = ([j for j in rows if j["link"] not in dead] for rows in (early, new))
     body = report.email_page(shown, early, working, failed, bool(profile))
     full = report.full_page(early)
+    try:
+        import pdf_report
+        pdf = pdf_report.make(early, shown, working, bool(profile))
+    except Exception as error:  # the jobs matter more than the charts
+        print(f"No PDF report: {type(error).__name__}: {error}")
+        pdf = None
     print(f"{len(shown)} in the email, {len(new)} new, {len(early)} open early-career jobs, {len(tech)} tech roles")
 
     address = os.getenv("EMAIL_ADDRESS")
@@ -317,7 +354,9 @@ def main():
     if not (address and password):
         (ROOT / "preview.html").write_text(body, encoding="utf-8")
         (ROOT / "all_jobs.html").write_text(full, encoding="utf-8")
-        print("Saved preview.html and all_jobs.html. Nothing was emailed.")
+        if pdf:
+            (ROOT / "report.pdf").write_bytes(pdf)
+        print("Saved preview.html, all_jobs.html and report.pdf. Nothing was emailed.")
         return
 
     fits = sum(j["status"] == "eligible" for j in shown)
@@ -330,12 +369,14 @@ def main():
     msg.add_alternative(body, subtype="html")
     msg.add_attachment(full.encode("utf-8"), maintype="text", subtype="html",
                        filename="all_jobs.html")
+    if pdf:
+        msg.add_attachment(pdf, maintype="application", subtype="pdf", filename="job_report.pdf")
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
         server.login(address, password)
         server.send_message(msg)
     # Jobs that did not fit in this email stay new, so they appear in the next ones.
     waiting = {j["link"] for j in new if j["status"] in report.LIMITS} - {j["link"] for j in shown}
-    seen.update(j["link"] for j in new if j["link"] not in waiting)
+    seen.update(dead | {j["link"] for j in new if j["link"] not in waiting})
     SEEN_FILE.write_text(json.dumps(sorted(seen), indent=2))
 
 

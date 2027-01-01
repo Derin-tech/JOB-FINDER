@@ -23,6 +23,9 @@ It opens http://127.0.0.1:5000.
 5. **Track it.** Set the stage, next date and notes on the job's page. **Applications** shows everything, with reminders for dates in the
    next week and for applications with no news after 10 days.
 
+The profile page also checks your resume for common gaps, each job has a cover letter and follow-up draft, **Applications** can export your dates
+to a calendar, and **PDF report** on the matches page shows your search as pie charts.
+
 **Add a job** takes a posting you copied from LinkedIn, Internshala, Unstop or anywhere else and gives the same match and resume.
 
 ### Better resumes with Claude (optional)
@@ -44,13 +47,13 @@ GitHub Actions runs `jobs.py` at 7 PM IST. Repository secrets (Settings → Secr
 | `PROFILE_JSON` | Copy it from the bottom of **My profile** in the app. It has no name, contact details or resume text |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Optional. A free key from https://developer.adzuna.com adds jobs from many Indian job sites |
 
-Each email shows at most 17 jobs: the best matches that were not in an earlier email. The rest wait for the next day, and the attachment
-always has everything.
+Each email shows at most 17 jobs: the best matches that were not in an earlier email. The rest wait for the next day, and the attachments
+are `job_report.pdf` (pie charts, skills, best matches) and `all_jobs.html` (every job). Postings that are already closed are left out.
 
-Without `PROFILE_JSON` the email still arrives, but nothing is matched to you. The "Should I apply?" links in the email
-open the app on your computer, so start it first.
+Without `PROFILE_JSON` the email still arrives, but nothing is matched to you. **View and apply** in the
+email opens the posting on any device. **Tailor my resume** opens the app on your computer, so start it first.
 
-To preview the email without sending it, run `python jobs.py` with no email variables and open `preview.html`.
+To preview the email without sending it, run `python jobs.py` with no email variables and open `preview.html` and `report.pdf`.
 
 ## Privacy
 
@@ -66,7 +69,8 @@ This repository is public. Your resume, profile and tailored resumes are saved i
 | `company.py` | Company types (edit the lists here), pay and warnings about unpaid work or fees |
 | `resume.py` | Reads resumes and tailors them |
 | `autofill.py` | Fills in application forms |
-| `report.py` | The email and the filter page |
+| `letters.py` | Cover letter and follow-up drafts |
+| `report.py`, `pdf_report.py` | The email, the filter page and the PDF |
 | `find_companies.py` | Tests candidate feeds and rewrites `companies.txt` |
 | `tests/` | `python -m pip install -r requirements-dev.txt`, then `python -m pytest` |
 

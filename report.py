@@ -10,6 +10,7 @@ import company
 import match
 
 APP = "http://127.0.0.1:5000"
+LIST = (Path(__file__).parent / "templates" / "list.html").read_text(encoding="utf-8")
 
 CATEGORIES = [
     ("AI / ML", r"ai|ml|machine learning|deep learning|llm|nlp|computer vision|gen ?ai|applied scien\w*|research"),
@@ -25,7 +26,7 @@ CATEGORIES = [
 ]
 NOT_TECH = (r"\b(sales|marketing|recruit\w*|hr|finance|legal|mechanical|civil|electrical|"
             r"hardware|asic|fpga|antenna|radar|rf|electronics|manufacturing|aerospace|propulsion|thermal|cooling|structural|"
-            r"industrial|chemical|physical design|loss prevention|operations engineer|tech ops|annotat\w*|talent hub|rater|evaluator|data collection|ai data specialist|data training|ai train(er|ing)|data entry|data collector|tutor|teacher|data cent(er|re)|supply chain)\b")
+            r"industrial|chemical|physical design|loss prevention|operations engineer|tech ops|annotat\w*|talent hub|rater|evaluator|data collection|ai data specialist|data training|ai train(er|ing)|data entry|data collector|tutor|teacher|data cent(er|re)|supply chain|test job|mapping test)\b")
 # Most jobs in one email, by match. The rest wait for the next day.
 LIMITS = {"eligible": 8, "almost": 6, "check": 3}
 CAREERS = {
@@ -45,66 +46,89 @@ def category(title):
     return None
 
 
-def bars(title, rows, total):
-    out = f'<h3 style="color:#111827;margin:22px 0 8px">{title}</h3>'
-    for name, count in rows:
-        pct = round(100 * count / total) if total else 0
-        out += (f'<div style="font-size:13px;color:#374151">{name}: <b>{count}</b> ({pct}%)</div>'
-                f'<div style="background:#e5e7eb;border-radius:6px;margin:3px 0 9px">'
-                f'<div style="background:#4f46e5;height:10px;border-radius:6px;width:{max(pct, 1)}%"></div></div>')
-    return out
-
-
-def trends(tech):
-    if not tech:
-        return ""
-    roles = Counter(j["category"] for j in tech)
-    described = [(j, match.skills_in(match.plain(j["text"]))) for j in tech if j["text"]]
-    skills = Counter(s for _, found in described for s in found)
-    out = bars("📊 Most wanted roles", roles.most_common(5), len(tech))
-    out += bars("🔥 Skills that matter most", skills.most_common(5), len(described))
-    out += '<h3 style="color:#111827">🧭 Top skills by role</h3>'
-    for role, _ in roles.most_common(3):
-        c = Counter(s for j, found in described if j["category"] == role for s in found)
-        top = ", ".join(s for s, _ in c.most_common(5)) or "not enough data"
-        out += f'<p style="font-size:13px;color:#374151"><b>{role}:</b> {top}</p>'
-    if skills:
-        first = ", ".join(s for s, _ in skills.most_common(3))
-        out += (f'<p style="font-size:14px;color:#111827"><b>Takeaway:</b> {first} '
-                f'appear most across {len(described)} job descriptions.</p>')
-    return out + ('<p style="font-size:11px;color:#9ca3af">Based on all early-career tech openings '
-                  'fetched today in the places you chose. Not the whole market.</p>')
-
-
 COLOURS = {"eligible": "#047857", "almost": "#b45309", "stretch": "#6b7280", "check": "#4338ca", "blocked": "#b91c1c"}
+# Chart colours, in this order, were checked for colour-blind readers. Each match keeps its colour everywhere.
+CHART = {"eligible": "#257de0", "almost": "#f47230", "check": "#00b894", "stretch": "#f2a600", "blocked": "#ee7fac"}
+FONT = "font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif"
 
 
-def card(j):
+def app_link(j):
+    """The feed lets the app fetch a job that its own last search did not have."""
+    return f"{APP}/job?link={quote(j['link'], safe='')}" + (f"&feed={quote(j['feed'], safe='')}" if j.get("feed") else "")
+
+
+def top_skills(early):
+    """[(skill, jobs)], and how many jobs had a description to count in."""
+    described = [match.skills_in(match.plain(j["text"])) for j in early if j["text"]]
+    return Counter(s for found in described for s in found).most_common(6), len(described)
+
+
+def split_bar(counts):
+    """One bar split by match, with a legend. Tables, because mail apps ignore modern CSS."""
+    total = sum(counts.values())
+    if not total:
+        return ""
+    used = [s for s in CHART if counts[s]]
+    cells = "".join(f'<td width="{max(2, round(100 * counts[s] / total))}%" bgcolor="{CHART[s]}" '
+                    f'style="height:14px;font-size:0;line-height:0;border-right:2px solid #ffffff">&nbsp;</td>' for s in used)
+    legend = " ".join(f'<span style="white-space:nowrap;margin-right:12px"><span style="color:{CHART[s]}">&#9632;</span> '
+                      f'{match.LABELS[s]} <b>{counts[s]}</b></span>' for s in used)
+    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cells}</tr></table>'
+            f'<div style="font-size:12px;color:#374151;margin-top:8px;line-height:1.8">{legend}</div>')
+
+
+def box(title, body):
+    return (f'<div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;margin:14px 0">'
+            f'<div style="font-size:16px;font-weight:700;color:#111827;margin-bottom:10px">{title}</div>{body}</div>')
+
+
+def trends(early):
+    skills, described = top_skills(early)
+    if not skills:
+        return ""
+    out = ""
+    for name, count in skills:
+        width = max(2, round(100 * count / described))
+        out += (f'<tr><td width="34%" style="font-size:13px;color:#374151;padding:4px 8px 4px 0">{html.escape(name)}</td><td>'
+                f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="{width}%" bgcolor="#257de0" '
+                f'style="height:10px;font-size:0;border-radius:0 4px 4px 0">&nbsp;</td><td style="font-size:0">&nbsp;</td></tr></table></td>'
+                f'<td width="44" align="right" style="font-size:13px;color:#111827"><b>{count}</b></td></tr>')
+    return box("🔥 Skills these jobs ask for", f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{out}</table>'
+               f'<div style="font-size:12px;color:#6b7280;margin-top:8px">Number of jobs, out of {described} with a description. '
+               'Only the jobs found for you, not the whole market.</div>')
+
+
+def pill(text, colour, back):
+    return (f'<span style="display:inline-block;background:{back};color:{colour};font-size:12px;border-radius:20px;'
+            f'padding:3px 10px;margin:0 4px 5px 0">{html.escape(text)}</span>')
+
+
+def card(j, best=False):
     e = html.escape
-    lines = ""
-    if j["have"]:
-        lines += f'<div style="font-size:12px;color:#047857">You have: {e(", ".join(j["have"][:6]))}</div>'
-    for text in (["Missing: " + ", ".join(j["missing"])] if j["missing"] else []) + j["gaps"]:
-        lines += f'<div style="font-size:12px;color:#b45309">{e(text)}</div>'
-    for text in j["notes"][:1]:
-        lines += f'<div style="font-size:12px;color:#6b7280">{e(text)}</div>'
-    for text in j["warnings"]:
-        lines += f'<div style="font-size:12px;color:#b91c1c">⚠ {e(text)}</div>'
-    return (f'<div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:8px">'
-            f'<a href="{e(j["link"])}" style="color:#312e81;font-weight:bold;text-decoration:none">{e(j["title"])}</a>'
-            f'<div style="font-size:12px;color:#6b7280">{e(j["employer"])} · {e(j["location"][:60])} · {e(j["level"])}</div>'
-            f'<div style="font-size:12px;color:#111827;margin:3px 0"><b>{company.LABELS[j["tier"]]}</b> · {e("💰 " + j["pay"][:80] if j["pay"] else "Pay not stated")}</div>'
-            f'{lines}<div style="margin-top:8px;font-size:13px"><a href="{APP}/job?link={quote(j["link"], safe="")}" '
-            f'style="color:#4f46e5;font-weight:bold">Should I apply? Tailor my resume →</a></div></div>')
+    chips = "".join(pill("✓ " + s, "#065f46", "#d1fae5") for s in j["have"][:6])
+    chips += "".join(pill("Learn " + s, "#92400e", "#fef3c7") for s in j["missing"][:4])
+    lines = "".join(f'<div style="font-size:12px;color:{colour};margin-top:3px">{e(text)}</div>' for colour, texts in
+                    (("#92400e", j["gaps"]), ("#6b7280", j["notes"][:1]), ("#b91c1c", ["⚠ " + w for w in j["warnings"]])) for text in texts)
+    ribbon = ('<div style="font-size:12px;font-weight:700;color:#6d28d9;margin-bottom:6px">🏆 TODAY\'S TOP PICK</div>' if best else "")
+    edge = "2px solid #8b5cf6" if best else "1px solid #e5e7eb"
+    return (f'<div style="background:#ffffff;border:{edge};border-radius:16px;padding:18px;margin-bottom:12px">{ribbon}'
+            f'<a href="{e(j["link"])}" style="color:#1e1b4b;font-size:17px;font-weight:700;text-decoration:none">{e(j["title"])}</a>'
+            f'<div style="font-size:13px;color:#4b5563;margin:4px 0">{e(j["employer"])} · {e(j["location"][:60])} · {e(j["level"])}</div>'
+            f'<div style="font-size:13px;color:#111827;margin:0 0 9px"><b>{company.LABELS[j["tier"]]}</b> · {e("💰 " + j["pay"][:80] if j["pay"] else "Pay not stated")}</div>'
+            f'{chips}{lines}<div style="margin-top:13px">'
+            f'<a href="{e(j["link"])}" style="display:inline-block;background:#4f46e5;color:#ffffff;font-size:14px;font-weight:700;'
+            f'text-decoration:none;border-radius:10px;padding:10px 18px;margin:0 10px 6px 0">View and apply</a>'
+            f'<a href="{e(app_link(j))}" style="display:inline-block;color:#4f46e5;font-size:13px;font-weight:700;padding:10px 0">'
+            f'💻 Tailor my resume</a></div></div>')
 
 
 def unlock_box(early):
     rows = match.unlocks(early)
     if not rows:
         return ""
-    items = "".join(f"<li><b>{html.escape(s)}</b>: {n} more job{'s' * (n > 1)}</li>" for s, n in rows)
-    return ('<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin:14px 0;font-size:13px">'
-            f'<b>Learn one skill, become eligible for more</b><ul style="margin:6px 0;padding-left:20px">{items}</ul></div>')
+    return box("🔓 Learn one skill, become eligible for more", "".join(
+        f'<div style="font-size:14px;color:#374151;margin:5px 0"><b>{html.escape(s)}</b>: {n} more job{"s" * (n > 1)}'
+        + (f' · <a href="{match.LEARN[s]}" style="color:#4f46e5">free guide</a>' if s in match.LEARN else "") + "</div>" for s, n in rows))
 
 
 def varied(group, each=2):
@@ -136,30 +160,35 @@ SEARCHES = {  # These sites do not allow automated reading, so they get a ready-
 
 def email_page(shown, early, companies, failed, has_profile):
     sections = ""
-    titles = {"eligible": "You are eligible", "almost": "You are almost eligible", "check": "Check these yourself"}
+    titles = {"eligible": "✅ You are eligible", "almost": "💪 You are almost eligible", "check": "🔎 Check these yourself"}
     for status, title in titles.items():
         group = [j for j in shown if j["status"] == status]
         if group:
-            sections += f'<h3 style="color:{COLOURS[status]}">{title if has_profile else "New early-career jobs"}</h3>'
-            sections += "".join(card(j) for j in group)
-    links = " · ".join(f'<a href="{url}">{name}</a>' for name, url in (SEARCHES | CAREERS).items())
+            sections += f'<div style="font-size:18px;font-weight:700;color:{COLOURS[status]};margin:24px 0 10px">{title if has_profile else "New early-career jobs"}</div>'
+            sections += "".join(card(j, has_profile and j is shown[0] and status == "eligible") for j in group)
+    links = " · ".join(f'<a href="{url}" style="color:#4f46e5">{name}</a>' for name, url in (SEARCHES | CAREERS).items())
     count = Counter(j["status"] for j in early)
-    numbers = (f'<b>{count["eligible"]}</b> you fit · <b>{count["almost"]}</b> almost · ' if has_profile else "")
-    setup = "" if has_profile else ('<p style="background:#fef3c7;padding:10px;border-radius:8px;font-size:13px">No profile yet, so nothing is '
-                                    'matched to you. Add the PROFILE_JSON secret (see the README).</p>')
-    return f"""<div style="background:#f3f4f6;padding:16px;font-family:Segoe UI,Arial,sans-serif">
-<div style="max-width:600px;margin:auto">
-<div style="background:#312e81;color:#fff;border-radius:14px;padding:22px">
-<div style="font-size:22px;font-weight:bold">🚀 Your job radar</div>
-<div style="color:#c7d2fe">{date.today():%d %B %Y}</div>
-<p>{numbers}<b>{len(early)}</b> open early-career jobs · <b>{companies}</b> feeds</p>
-<div style="font-size:13px">Today's best matches are below. 📎 all_jobs.html has everything, with search and filters.</div></div>
-{setup}{sections or '<p>No new matches today.</p>'}
+    numbers = ([(count["eligible"], "you fit"), (count["almost"], "almost")] if has_profile else []) + [(len(early), "open jobs"), (companies, "feeds")]
+    tiles = "".join(f'<td align="center" style="padding:12px 4px;color:#ffffff"><div style="font-size:26px;font-weight:700">{n}</div>'
+                    f'<div style="font-size:12px;color:#e0e7ff">{label}</div></td>' for n, label in numbers)
+    setup = "" if has_profile else box("Finish the setup", '<div style="font-size:13px;color:#92400e">No profile yet, so nothing is '
+                                       'matched to you. Add the PROFILE_JSON secret (see the README).</div>')
+    preview = (f"Top pick: {shown[0]['title']} at {shown[0]['employer']}" if shown else "No new matches today")
+    return f"""<div style="display:none;max-height:0;overflow:hidden">{html.escape(preview)}</div>
+<div style="background:#eef2ff;padding:16px 10px;{FONT}"><div style="max-width:620px;margin:auto">
+<div style="background:#4338ca;background-image:linear-gradient(135deg,#312e81,#6d28d9);border-radius:20px;padding:26px 22px;color:#ffffff">
+<div style="font-size:13px;color:#e0e7ff">{date.today():%A, %d %B %Y}</div>
+<div style="font-size:27px;font-weight:700;margin:4px 0 14px">🚀 Your job radar</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{tiles}</tr></table></div>
+{box("🎯 How today's jobs match you", split_bar(count)) if has_profile and early else ""}
+{setup}{sections or box("No new matches today", '<div style="font-size:14px;color:#374151">A good day to follow up on an application or practise one skill.</div>')}
 {unlock_box(early)}
 {trends(early)}
-<p style="font-size:13px">Sites this cannot read, open them yourself: {links}. Found one you like? Paste it into <b>Add a job</b> in the app.</p>
-<p style="font-size:11px;color:#9ca3af">The "Should I apply?" links open the app on your own computer, so start it first (start.bat).
-Matching is automatic and can be wrong; read the posting before you apply. Feeds that failed: {len(failed)}.</p>
+{box("🌐 Look here too", f'<div style="font-size:13px;line-height:1.9">{links}</div><div style="font-size:13px;color:#374151;margin-top:6px">These sites cannot be read automatically. Paste a job you like into <b>Add a job</b> in the app.</div>')}
+{box("📎 Attached", '<div style="font-size:13px;color:#374151;line-height:1.7"><b>job_report.pdf</b>: pie charts, skills and your best matches.<br><b>all_jobs.html</b>: every job, with search and filters.</div>')}
+<div style="font-size:12px;color:#6b7280;padding:4px 6px;line-height:1.6"><b>View and apply</b> works on any device. <b>💻 Tailor my resume</b> opens the app,
+so it only works on your own computer with the app running (start.bat). Matching is automatic and can be wrong; read the posting before you apply.
+Feeds that failed: {len(failed)}.</div>
 </div></div>"""
 
 
@@ -169,13 +198,12 @@ def rows_for_page(early):
     for j in early:
         if "tier" not in j:  # saved before company details existed
             company.describe(j, match.plain(j["text"]))
-    return [{k: j[k] for k in keys} | {"new": j.get("new", False), "state": j.get("state", ""),
+    return [{k: j[k] for k in keys} | {"new": j.get("new", False), "state": j.get("state", ""), "feed": j.get("feed", ""),
                                        "advice": match.advice(j)} for j in early]
 
 
 def full_page(early):
-    page = (Path(__file__).parent / "templates" / "list.html").read_text(encoding="utf-8")
     data = json.dumps({"jobs": rows_for_page(early), "labels": match.LABELS, "tiers": company.LABELS, "app": APP}).replace("<", "\\u003c")
     return ('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>All jobs</title><body style="max-width:900px;margin:auto;padding:16px">'
-            '<h2>All jobs</h2>' + page.replace("__DATA__", data) + "</body></html>")
+            '<h2>All jobs</h2>' + LIST.replace("__DATA__", data) + "</body></html>")

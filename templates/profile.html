@@ -1,11 +1,30 @@
 {% extends "base.html" %}{% block title %}My profile{% endblock %}{% block body %}
-<h1>{{ "My profile" if p else "Start with your resume" }}</h1>
-<form class="panel" method="post" action="/resume" enctype="multipart/form-data">
-<h2>{{ "Replace resume" if p else "Resume" }}</h2>
-<label class="field">PDF, DOCX or TXT file<input type="file" name="file" accept=".pdf,.docx,.txt,.md"></label>
-<details style="margin:10px 0"><summary>Or paste the text</summary><textarea name="text" rows="8" aria-label="Resume text"></textarea></details>
-<button data-busy="Reading…">Read my resume</button>
-<p class="muted">It is saved only on this computer, in the data folder, which Git ignores.</p></form>
+{% macro skill(s) %}<label class="chip"><input type="checkbox" name="skills" value="{{ s }}" {{ "checked" if s in p.skills }}> {{ s }}</label>{% endmacro %}
+{% macro upload() %}<form class="upload" method="post" action="/resume" enctype="multipart/form-data">
+<div class="drop" id="drop"><div class="icon" aria-hidden="true">📄</div><b id="picked">Drop your resume here</b><span class="muted">or click to choose a PDF, DOCX or TXT file</span>
+<input type="file" name="file" accept=".pdf,.docx,.txt,.md" aria-label="Resume file, PDF, DOCX or TXT"></div>
+<details style="margin:14px 0"><summary>Or paste the text</summary><textarea name="text" rows="7" aria-label="Resume text"></textarea></details>
+<button style="width:100%" data-busy="Reading…">{{ "Replace my resume" if p else "Read my resume" }}</button>
+<p class="muted" style="margin:12px 0 0;text-align:center">🔒 Saved only on this computer</p></form>{% endmacro %}
+{% if not p %}<section class="hero"><div><h1>Find the jobs you can actually get</h1>
+<p>Upload your resume once. See where you fit, what is missing, and apply with a version made for each job.</p>
+<ul><li>🎯 Internships and entry-level tech jobs, matched to you</li><li>📝 A tailored resume and cover letter for each job</li><li>📬 The best new matches in your inbox every day</li></ul></div>{{ upload() }}</section>
+<section class="steps"><div class="panel"><em aria-hidden="true">1️⃣</em><b>Upload</b><br><span class="muted">Your skills and details are read for you.</span></div>
+<div class="panel"><em aria-hidden="true">2️⃣</em><b>Check</b><br><span class="muted">Correct anything and choose where to search.</span></div>
+<div class="panel"><em aria-hidden="true">3️⃣</em><b>Apply</b><br><span class="muted">Pick a job, get the resume, track the reply.</span></div></section>
+{% else %}{% set good = checks|selectattr("ok")|list|length %}
+<section class="hero"><div><h1>{{ "Hi " ~ p.name.split()[0] if p.name else "My profile" }} 👋</h1>
+<p>Your resume passes <b>{{ good }} of {{ checks|length }}</b> checks, and you have <b>{{ p.skills|length }}</b> skills ticked.</p>
+<div role="img" aria-label="{{ good }} of {{ checks|length }} checks passed" style="background:#ffffff33;border-radius:9px;height:12px"><div style="background:#fff;height:12px;border-radius:9px;width:{{ 100 * good // checks|length }}%"></div></div>
+<p style="margin-top:14px">Changed your resume? Upload it again. Your countries and job types stay; your skills are read again.</p></div>{{ upload() }}</section>
+<section class="panel"><h2>Resume check</h2><div class="grid">{% for c in checks|sort(attribute="ok") %}<div class="{{ 'ok' if c.ok else 'gap' }}">{{ "✓" if c.ok else "→" }} {{ c.text }}</div>{% endfor %}</div>
+<p class="muted">Simple automatic checks of the text. A person may see it differently.</p></section>{% endif %}
+<script>
+const drop = document.getElementById("drop"), file = drop.querySelector("input");
+for (const [name, on] of [["dragenter", 1], ["dragover", 1], ["dragleave", 0], ["drop", 0]]) drop.addEventListener(name, () => drop.classList.toggle("over", !!on));
+file.addEventListener("change", () => { const f = file.files[0]; drop.classList.toggle("done", !!f);
+  document.getElementById("picked").textContent = f ? "✓ " + f.name : "Drop your resume here"; });
+</script>
 {% if p %}<form class="panel" id="details" method="post" action="/profile">
 <h2>Check your details</h2><div class="grid">
 {% for k, t in [("name","Full name"),("email","Email"),("phone","Phone"),("linkedin","LinkedIn"),("github","GitHub")] %}
@@ -14,11 +33,12 @@
 <label class="field">Degree (finished or in progress)<select name="degree">{% for k, t in [("bachelor","Bachelor’s"),("master","Master’s"),("phd","PhD")] %}<option value="{{ k }}" {{ "selected" if p.degree == k }}>{{ t }}</option>{% endfor %}</select></label>
 <label class="field">Years of work experience<input name="experience" type="number" min="0" max="50" step="0.5" value="{{ p.experience }}"></label>
 <label class="field">Country you can work in without a visa<select name="home">{% for c in countries %}<option {{ "selected" if p.home == c }}>{{ c }}</option>{% endfor %}</select></label></div>
-<fieldset><legend>Looking for</legend><div class="row">{% for k, t in levels.items() %}<label><input type="checkbox" name="levels" value="{{ k }}" {{ "checked" if k in p.levels }}> {{ t }}</label>{% endfor %}</div></fieldset>
+<fieldset><legend>Looking for</legend><div class="row">{% for k, t in levels.items() %}<label class="chip"><input type="checkbox" name="levels" value="{{ k }}" {{ "checked" if k in p.levels }}> {{ t }}</label>{% endfor %}</div></fieldset>
 <fieldset><legend>Your skills</legend><p class="muted">Tick only what you could explain in an interview. Ticked skills can go into your tailored resumes.</p>
-<div class="checks">{% for s in skills %}<label><input type="checkbox" name="skills" value="{{ s }}" {{ "checked" if s in p.skills }}> {{ s }}</label>{% endfor %}</div></fieldset>
+<label class="field">Find a skill<input type="search" id="find" placeholder="React, SQL, Docker…" style="max-width:320px;margin-bottom:12px"></label>
+<div class="chips" id="skills">{% for s in skills if s in p.skills %}{{ skill(s) }}{% endfor %}{% for s in skills if s not in p.skills %}{{ skill(s) }}{% endfor %}</div></fieldset>
 <fieldset><legend>Countries</legend><p class="muted">Leave all empty to search the whole world.</p>
-<div class="checks">{% for c in countries %}<label><input type="checkbox" name="countries" value="{{ c }}" {{ "checked" if c in p.countries }}> {{ c }}</label>{% endfor %}</div>
+<div class="chips">{% for c in countries %}<label class="chip"><input type="checkbox" name="countries" value="{{ c }}" {{ "checked" if c in p.countries }}> {{ c }}</label>{% endfor %}</div>
 <p><label><input type="checkbox" name="remote" {{ "checked" if p.remote }}> Also show remote jobs open to my country</label></p></fieldset>
 <div class="row"><button name="next" value="save" data-busy="Saving…">Save</button>
 <button class="quiet" name="next" value="find" data-busy="Starting…">Find jobs</button></div>
@@ -37,5 +57,8 @@ function daily() {
 }
 form.addEventListener("input", daily);
 addEventListener("pageshow", daily);
+document.getElementById("find").addEventListener("input", e => { e.stopPropagation();
+  for (const c of document.querySelectorAll("#skills .chip")) c.hidden = !c.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase()); });
+document.getElementById("find").addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
 </script>{% endif %}
 {% endblock %}

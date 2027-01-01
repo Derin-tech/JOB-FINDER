@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% block title %}My applications{% endblock %}{% block body %}
 <h1>My applications</h1>
-{% if groups %}<p><b>{{ sent }}</b> sent · <b>{{ replies }}</b> got a reply · <b>{{ interviews }}</b> reached an interview</p>
+{% if groups %}<div class="tiles"><div class="tile"><b>{{ sent }}</b> <span>sent</span></div><div class="tile"><b>{{ replies }}</b> <span>got a reply</span></div><div class="tile"><b>{{ interviews }}</b> <span>reached an interview</span></div></div>
+<p><a class="button quiet" href="/calendar.ics">📅 Add my dates to a calendar</a></p>
 {% if reminders %}<section class="panel"><h2>Coming up</h2>{% for r in reminders %}<div><a href="{{ url_for('job_page', link=r.link) }}#track">{{ r.text }}</a></div>{% endfor %}</section>{% endif %}
 {% for stage, rows in groups %}<section class="panel"><h2>{{ stage }} ({{ rows|length }})</h2><div class="scroll"><table>
 <tr><th>Job</th><th>Applied</th><th>Next date</th><th>Notes</th></tr>

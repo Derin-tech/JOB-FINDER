@@ -5,6 +5,7 @@ Run:  python app.py   (or double-click start.bat). Everything you enter stays in
 import hashlib
 import html
 import json
+import os
 import re
 import socket
 import subprocess
@@ -12,14 +13,16 @@ import sys
 import tempfile
 import threading
 import webbrowser
+from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, flash, redirect, render_template, request, send_file, url_for
+from flask import Flask, Response, abort, flash, g, redirect, render_template, request, send_file, url_for
 
 import company
 import jobs
+import letters
 import match
 import report
 import resume
@@ -33,10 +36,12 @@ WAITING = {"Applied", "Replied", "Online test", "Interview"}
 FOLLOW_UP_DAYS = 10
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
-app.config["TEMPLATES_AUTO_RELOAD"] = True
+RESTART = 3  # exit code that asks the small program in the window to start the app again
 app.secret_key = __import__("secrets").token_hex(16)
 search = {"running": False, "text": "", "error": ""}
 lock = threading.Lock()
+started = None  # the files as they were when this copy started; None in tests
+working = Counter()  # requests that are saving something right now
 
 
 def load(name, default):
@@ -57,6 +62,32 @@ def only_this_computer():
     origin = request.headers.get("Origin")
     if request.host not in HOSTS or (origin and urlsplit(origin).netloc != request.host):
         abort(403)
+
+
+def files():
+    return {str(p): p.stat().st_mtime_ns for pattern in ("*.py", "templates/*.html") for p in jobs.ROOT.glob(pattern)}
+
+
+@app.before_request
+def restart_after_update():
+    """Old code with new pages gives errors, so start again when the files have changed."""
+    if request.method != "GET":
+        g.counted = True
+        working["posts"] += 1
+    elif started and request.endpoint != "progress" and not search["running"] and not working["posts"] and files() != started:
+        threading.Timer(0.5, os._exit, [RESTART]).start()
+        return render_template("updating.html")
+
+
+@app.teardown_request
+def finished(error):
+    if g.pop("counted", False):
+        working["posts"] -= 1
+
+
+@app.errorhandler(500)
+def broken(error):
+    return render_template("error.html", kind=type(getattr(error, "original_exception", None) or error).__name__), 500
 
 
 @app.after_request
@@ -168,11 +199,11 @@ def home():
         if state != "Skipped" or request.args.get("skipped"):
             rows.append({**j, "state": state})
     data = json.dumps({"jobs": report.rows_for_page(rows), "labels": match.LABELS, "tiers": company.LABELS, "app": ""}).replace("<", "\\u003c")
-    table = (jobs.ROOT / "templates" / "list.html").read_text(encoding="utf-8").replace("__DATA__", data)
+    table = report.LIST.replace("__DATA__", data)
     return render_template("home.html", found=found, search=search, table=table if rows else "", unlocks=match.unlocks(rows),
                            counts={s: sum(j["status"] == s for j in rows) for s in match.LABELS}, searches=report.SEARCHES,
                            applied=sum(t["state"] in WAITING | {"Offer", "Rejected"} for t in tracker.values()),
-                           skipped=sum(t["state"] == "Skipped" for t in tracker.values()), reminders=reminders(tracker))
+                           skipped=sum(t["state"] == "Skipped" for t in tracker.values()), reminders=reminders(tracker), labels=match.LABELS, chart=report.CHART)
 
 
 @app.get("/applications")
@@ -184,6 +215,37 @@ def applications():
     return render_template("applications.html", groups=[g for g in groups if g[1]], reminders=reminders(tracker), sent=len(sent),
                            replies=sum(any(h["state"] in ("Replied", "Online test", "Interview", "Offer") for h in t["history"]) for t in sent),
                            interviews=sum(any(h["state"] in ("Interview", "Offer") for h in t["history"]) for t in sent))
+
+
+@app.get("/calendar.ics")
+def calendar():
+    """Every next date, for Google Calendar, Outlook or a phone."""
+    def safe(text):
+        return re.sub(r"([\\;,])", r"\\\1", " ".join(text.split()))
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//job-finder//EN"]
+    for link, t in load_tracker().items():
+        if t["next"] and t["job"] and t["state"] not in ("Rejected", "Skipped"):
+            day = date.fromisoformat(t["next"])
+            lines += ["BEGIN:VEVENT", f"UID:{hashlib.sha1(link.encode()).hexdigest()}@job-finder", f"DTSTAMP:{date.today():%Y%m%d}T000000Z",
+                      f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}",
+                      "SUMMARY:" + safe(f"{t['next_what'] or 'Deadline'}: {t['job']['title']} at {t['job']['company']}"),
+                      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Job application", "TRIGGER:-P1D", "END:VALARM", "END:VEVENT"]
+    # The format wants short lines; a continued line starts with a space.
+    text = "\r\n".join("\r\n ".join(x[i:i + 60] for i in range(0, len(x), 60)) for x in lines + ["END:VCALENDAR"]) + "\r\n"
+    return Response(text, mimetype="text/calendar", headers={"Content-Disposition": "attachment; filename=job-dates.ics"})
+
+
+@app.get("/report.pdf")
+def pdf():
+    import pdf_report
+    found = found_jobs()
+    if not found:
+        return redirect(url_for("home"))
+    report.rows_for_page(found)  # fills in company details that older searches did not save
+    order = list(match.LABELS)
+    best = sorted((j for j in found if j["status"] in report.LIMITS), key=lambda j: (order.index(j["status"]), -j["score"]))
+    data = pdf_report.make(found, best[:17], load("jobs.json", {}).get("feeds", 0), True)
+    return Response(data, mimetype="application/pdf", headers={"Content-Disposition": "inline; filename=job_report.pdf"})
 
 
 @app.post("/track")
@@ -247,7 +309,7 @@ def profile_page():
     keys = ("skills", "grad_year", "degree", "experience", "home", "countries", "remote", "levels")
     daily = json.dumps({k: profile[k] for k in keys}) if profile else ""
     return render_template("profile.html", p=profile, skills=match.SKILLS, countries=sorted(match.COUNTRIES),
-                           levels=LEVELS, daily=daily)
+                           levels=LEVELS, daily=daily, checks=resume.check(profile["resume"]) if profile else [])
 
 
 @app.post("/resume")
@@ -318,14 +380,38 @@ def job_page():
     if not profile:
         return redirect(url_for("profile_page"))
     if not j:
-        return render_template("missing.html", link=request.args.get("link", "")), 404
+        feed = request.args.get("feed", "")
+        return render_template("missing.html", link=request.args.get("link", ""), feed=feed if feed in jobs.read_list("companies.txt") else ""), 404
     if "tier" not in j:
         company.describe(j, match.plain(j["text"]))
     path = resume_path(j)
     draft = path.with_suffix(".json")
-    return render_template("job.html", j=j, tier=company.LABELS[j["tier"]], labels=match.LABELS, advice=match.advice(j), claude=resume.claude_ready(),
+    return render_template("job.html", j=j, letter=letters.cover(profile, j), follow_up=letters.follow_up(profile, j, load_tracker().get(j["link"]) or {}), tier=company.LABELS[j["tier"]], labels=match.LABELS, advice=match.advice(j), claude=resume.claude_ready(),
                            t=load_tracker().get(j["link"]) or {}, stages=STAGES, path=path if path.exists() else None,
                            draft=json.loads(draft.read_text(encoding="utf-8")) if draft.exists() and path.exists() else None)
+
+
+@app.post("/fetch")
+def fetch_job():
+    """A job from the daily email that this computer's last search did not have."""
+    link, feed, profile = request.form.get("link", ""), request.form.get("feed", ""), load("profile.json", None)
+    if not profile or feed not in jobs.read_list("companies.txt"):
+        abort(400)
+    j = find(link) or next((x for x in jobs.safe_fetch(feed)[1] or [] if x["link"] == link), None)
+    if not j:
+        flash("That job is no longer in the company's list, so it has probably closed.")
+    elif not find(link):
+        jobs.prepare(j)
+        if j["detail"] and not j["text"]:
+            jobs.add_description(j)
+        j |= {"category": j["category"] or "Other", "level": j.get("level") or "entry", "new": True}
+        match.analyse(j, profile)
+        j["text"] = match.plain(j["text"])
+        company.describe(j, j["text"])
+        found = load("jobs.json", {"date": f"{date.today():%d %B %Y}", "feeds": 1, "failed": [], "jobs": []})
+        found["jobs"].insert(0, j)
+        save("jobs.json", found)
+    return redirect(url_for("job_page", link=link))
 
 
 def chosen_job():
@@ -389,9 +475,28 @@ def already_running():
         return s.connect_ex(("127.0.0.1", 5000)) == 0
 
 
-if __name__ == "__main__":
+def serve():
+    global started
+    started = files()
+    app.jinja_env.auto_reload = False
+    for name in app.jinja_env.list_templates(filter_func=lambda name: name != "list.html"):
+        app.jinja_env.get_template(name)  # keep the pages that belong to this code
+    app.run(host="127.0.0.1", port=5000)
+
+
+def main():
+    """Runs the app in a second process, and starts it again when its files were updated."""
     if already_running():
         sys.exit("\nThe app is already running in another window. Close that black window first, then start it again.\n")
     if "--no-browser" not in sys.argv:
-        threading.Timer(1, webbrowser.open, ["http://127.0.0.1:5000"]).start()
-    app.run(host="127.0.0.1", port=5000)
+        threading.Timer(2, webbrowser.open, ["http://127.0.0.1:5000"]).start()
+    try:
+        while (code := subprocess.call([sys.executable, str(jobs.ROOT / "app.py"), "--serve"])) == RESTART:
+            print("The app was updated. Starting it again.")
+        sys.exit(code)
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    serve() if "--serve" in sys.argv else main()

@@ -2,29 +2,53 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}Job finder{% endblock %}</title>
 <link rel="icon" href="data:,">
 <style>
+:root{--brand:#4f46e5;--deep:#312e81;--violet:#7c3aed;--ink:#111827;--soft:#5b6472;--line:#e3e6f0;--ring:#a5b4fc}
 *{box-sizing:border-box}
-body{font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;color:#111827;margin:0;line-height:1.5}
-main{max-width:920px;margin:auto;padding:20px 16px 60px}
-nav{background:#312e81;padding:12px 16px}nav div{max-width:888px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 20px}
-nav a{color:#fff;text-decoration:none}nav a:first-child{font-weight:700;margin-right:auto}
-h1{font-size:26px;margin:8px 0}h2{font-size:19px;margin:0 0 8px}
-.panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:14px 0;overflow-wrap:anywhere}
-.flash{background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px}
-button,.button{font:inherit;font-weight:600;border:1px solid #4f46e5;background:#4f46e5;color:#fff;border-radius:8px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-block}
-.quiet{background:#fff;color:#4338ca}button:disabled{opacity:.6;cursor:wait}
-:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+body{font-family:Segoe UI,system-ui,Arial,sans-serif;background:#f4f5fb linear-gradient(180deg,#e6e8ff 0,#f4f5fb 420px) no-repeat;color:var(--ink);margin:0;line-height:1.55;min-height:100vh}
+main{max-width:980px;margin:auto;padding:22px 16px 70px}
+nav{background:linear-gradient(100deg,#312e81,#5b21b6);padding:13px 16px;box-shadow:0 4px 18px #312e8133}
+nav div{max-width:948px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+nav a{color:#e0e7ff;text-decoration:none;padding:6px 12px;border-radius:9px;font-size:15px}nav a:hover,nav a.on{background:#ffffff26;color:#fff}
+nav a:first-child{font-weight:700;margin-right:auto;color:#fff;font-size:17px;background:none;padding-left:0}
+h1{font-size:29px;line-height:1.2;margin:10px 0;letter-spacing:-.4px}h2{font-size:19px;margin:0 0 10px}a{color:#4338ca}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;overflow-wrap:anywhere;box-shadow:0 6px 22px #312e810d}
+.flash{background:#fff7db;border:1px solid #fcd34d;border-radius:12px;padding:11px 16px}
+button,.button{font:inherit;font-weight:600;border:1px solid transparent;background:linear-gradient(100deg,var(--brand),var(--violet)) border-box;color:#fff;border-radius:11px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled),.button:hover{transform:translateY(-1px);box-shadow:0 6px 16px #4f46e540}
+.quiet{background:#fff;color:#4338ca;border-color:#c7d2fe}button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-label.field{font-size:14px;font-weight:600}label.field input,label.field select,textarea{display:block;width:100%;font:inherit;font-weight:400;padding:9px;border:1px solid #9ca3af;border-radius:8px;margin-top:3px;background:#fff}
-fieldset{border:0;padding:0;margin:18px 0}legend{font-weight:600;margin-bottom:6px}
-.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:4px 12px;font-size:14px}
-.muted{color:#6b7280;font-size:14px}.ok{color:#047857}.gap{color:#b45309}.bad{color:#b91c1c}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid #e5e7eb;vertical-align:top}
-.scroll{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label.field{font-size:14px;font-weight:600}label.field input,label.field select,textarea{display:block;width:100%;font:inherit;font-weight:400;padding:10px 12px;border:1px solid #9aa3b5;border-radius:11px;margin-top:4px;background:#fff}
+fieldset{border:0;padding:0;margin:24px 0;min-width:0}legend{font-weight:700;margin-bottom:6px;font-size:16px}
+.muted{color:var(--soft);font-size:14px}.ok{color:#047857}.gap{color:#b45309}.bad{color:#b91c1c}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}summary{cursor:pointer;font-weight:600}
 pre{white-space:pre-wrap;font:inherit;font-size:14px}
-.sheet{border:1px solid #d1d5db;border-radius:8px;padding:18px;font-size:14px}.sheet h3{margin:12px 0 4px;border-bottom:1px solid #d1d5db}.sheet p{margin:2px 0}
+.sheet{border:1px solid #d1d5db;border-radius:12px;padding:18px;font-size:14px}.sheet h3{margin:12px 0 4px;border-bottom:1px solid #d1d5db}.sheet p{margin:2px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:0 6px 22px #312e810d;text-decoration:none;color:inherit}
+.tile b{display:block;font-size:30px;line-height:1.15}.tile span{font-size:13px;color:var(--soft)}
+.split{display:flex;gap:2px;height:16px;border-radius:5px;overflow:hidden}.split i{min-width:5px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:10px}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;border:1px solid #c5cbe0;border-radius:999px;padding:6px 14px;font-size:14px;background:#fff;user-select:none;transition:background .12s}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip:hover{border-color:var(--brand)}.chip:has(:checked){background:var(--brand);border-color:var(--brand);color:#fff}.chip:has(:checked)::before{content:"✓ "}
+.chip:has(:focus-visible){outline:3px solid var(--ring);outline-offset:2px}
+.hero{background:linear-gradient(125deg,#312e81,#6d28d9 62%,#a21caf);color:#fff;border-radius:26px;padding:38px 34px;margin:14px 0 18px;display:grid;grid-template-columns:1fr 1.05fr;gap:34px;align-items:center;box-shadow:0 18px 44px #4c1d9533}
+.hero h1{font-size:38px;margin:0 0 12px}.hero p{color:#e9e5ff;margin:0 0 14px}.hero ul{list-style:none;padding:0;margin:0;color:#fff}.hero li{margin:9px 0}
+.hero .upload p{color:var(--soft)}.upload{background:#fff;color:var(--ink);border-radius:20px;padding:20px}
+.drop{position:relative;border:2px dashed #a5b4fc;border-radius:16px;background:#f5f6ff;text-align:center;padding:30px 16px;transition:.15s}
+.drop:hover,.drop.over,.drop:has(:focus-visible){background:#e8eaff;border-color:var(--brand)}
+.drop.done{border-style:solid;border-color:#10b981;background:#ecfdf5}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop .icon{font-size:42px;line-height:1.2}.drop b{display:block;font-size:17px;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.steps .panel{margin:0}.steps em{font-style:normal;font-size:26px;display:block}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:26px 18px;gap:20px}.hero h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<nav><div><a href="/">Job finder</a><a href="/">Matches</a><a href="/applications">Applications</a><a href="/add">Add a job</a><a href="/profile">My profile</a></div></nav>
+<nav><div><a href="/">🚀 Job finder</a>{% for url, name in [("/","Matches"),("/applications","Applications"),("/add","Add a job"),("/profile","My profile")] %}<a href="{{ url }}"{% if request.path == url %} class="on" aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</div></nav>
 <main>{% for m in get_flashed_messages() %}<p class="flash" role="status">{{ m }}</p>{% endfor %}
 {% block body %}{% endblock %}</main>
 <script>document.addEventListener("submit", e => { const b = e.submitter; if (b) setTimeout(() => { b.disabled = true; if (b.dataset.busy) b.textContent = b.dataset.busy; }); });

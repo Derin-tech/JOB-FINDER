@@ -110,7 +110,7 @@ def test_tracking_stage_dates_and_reminders(client):
 def test_going_straight_to_interview_counts_as_sent(client):
     ready(client)
     client.post("/track", data={"link": LINK, "state": "Interview", "applied": "", "next": "", "note": ""})
-    assert "<b>1</b> sent" in client.get("/applications").data.decode()
+    assert "<b>1</b> <span>sent</span>" in client.get("/applications").data.decode()
 
 
 def test_follow_up_after_silence(client):
@@ -148,3 +148,52 @@ def test_added_job_is_matched_and_kept(client):
     assert "Tiny Startup" in client.get("/").data.decode()
     client.post("/tailor", data={"link": site.load("added.json", [])[0]["link"]})
     assert list((site.DATA / "resumes").glob("*.docx"))
+
+
+def test_email_link_fetches_a_job_the_last_search_did_not_have(client, monkeypatch):
+    ready(client)
+    link, feed = "https://jobs.example.com/new", site.jobs.read_list("companies.txt")[0]
+    row = site.jobs.job("y", "Data Intern", "Pune, India", link, "Requirements<br>Python") | {"source": "lever", "feed": feed}
+    monkeypatch.setattr(site.jobs, "safe_fetch", lambda line: (line, [row]))
+    assert b'action="/fetch"' in client.get("/job", query_string={"link": link, "feed": feed}).data
+    assert b'action="/fetch"' not in client.get("/job", query_string={"link": link, "feed": "lever not-listed"}).data
+    assert client.post("/fetch", data={"link": link, "feed": "lever not-listed"}).status_code == 400
+    page = client.get(client.post("/fetch", data={"link": link, "feed": feed}).location)
+    assert page.status_code == 200 and b"Data Intern" in page.data
+    closed = client.post("/fetch", data={"link": link + "/gone", "feed": feed})
+    assert client.get(closed.location).status_code == 404
+
+
+def test_restarts_only_when_files_changed_and_nothing_is_running(client, monkeypatch):
+    started = []
+    monkeypatch.setattr(site.threading, "Timer", lambda *a: type("T", (), {"start": lambda self: started.append(a)})())
+    ready(client)
+    monkeypatch.setattr(site, "started", site.files())
+    assert b"The app was updated" not in client.get("/").data and not started
+    monkeypatch.setattr(site, "started", {"app.py": 0})
+    monkeypatch.setitem(site.search, "running", True)
+    client.get("/")
+    assert not started
+    monkeypatch.setitem(site.search, "running", False)
+    client.get("/progress")
+    client.post("/state", data={"link": LINK, "state": "Saved"})
+    assert not started and not site.working["posts"]
+    assert b"The app was updated" in client.get("/").data and started[0][2] == [site.RESTART]
+
+
+def test_error_page_is_friendly(client, monkeypatch):
+    ready(client)
+    monkeypatch.setattr(site.match, "advice", lambda j: 1 / 0)
+    response = client.get("/job", query_string={"link": LINK})
+    assert response.status_code == 500 and b"ZeroDivisionError" in response.data and b"start.bat" in response.data
+
+
+def test_calendar_report_and_letters(client):
+    ready(client)
+    client.post("/track", data={"link": LINK, "state": "Interview", "next": "2027-02-03", "next_what": "Call, online"})
+    text = client.get("/calendar.ics").data.decode()
+    assert "DTSTART;VALUE=DATE:20270203" in text and "Call\\, online: Backend Intern" in text and text.endswith("END:VCALENDAR\r\n")
+    assert client.get("/report.pdf").data[:5] == b"%PDF-"
+    page = client.get("/job", query_string={"link": LINK}).data.decode()
+    letter = page.split('id="cover"')[1].split("</textarea>")[0]
+    assert "Python" in letter and "Docker" not in letter.split("One example")[0]
