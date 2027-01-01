@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Add a job{% endblock %}{% block body %}
+<h1>Add a job you found</h1>
+<p>Found something on LinkedIn, Internshala or a friend's message? Paste it here to see if you are eligible and to make a resume for it.</p>
+<p class="row">{% for name, url in searches.items() %}<a href="{{ url }}" target="_blank" rel="noopener">{{ name }}</a>{% endfor %}</p>
+<form class="panel" method="post" action="/add"><div class="grid">
+<label class="field">Job title<input name="title" required value="{{ form.title }}"></label>
+<label class="field">Company<input name="company" required value="{{ form.company }}"></label>
+<label class="field">Location<input name="location" placeholder="Kochi, India or Remote" value="{{ form.location }}"></label>
+<label class="field">Link (optional)<input name="link" type="url" value="{{ form.link }}"></label></div>
+<label class="field" style="display:block;margin:12px 0">Full job description<textarea name="text" rows="12" required>{{ form.text }}</textarea></label>
+<button data-busy="Checking…">Check this job</button></form>{% endblock %}

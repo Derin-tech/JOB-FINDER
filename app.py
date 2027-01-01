@@ -2,6 +2,8 @@
 
 Run:  python app.py   (or double-click start.bat). Everything you enter stays in the data folder on this computer.
 """
+import hashlib
+import html
 import json
 import re
 import socket
@@ -10,12 +12,13 @@ import sys
 import tempfile
 import threading
 import webbrowser
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, flash, redirect, render_template, request, send_file, url_for
 
+import company
 import jobs
 import match
 import report
@@ -24,6 +27,10 @@ import resume
 DATA = jobs.ROOT / "data"
 HOSTS = {"127.0.0.1:5000", "localhost:5000"}
 LEVELS = {"internship": "Internships", "entry": "Entry-level jobs"}
+# Stages of an application, in order. "Saved" and "Skipped" are not applications.
+STAGES = ["Saved", "Applied", "Replied", "Online test", "Interview", "Offer", "Rejected", "Skipped"]
+WAITING = {"Applied", "Replied", "Online test", "Interview"}
+FOLLOW_UP_DAYS = 10
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
 app.config["TEMPLATES_AUTO_RELOAD"] = True
@@ -65,6 +72,11 @@ def run_search(profile):
         early, _, working, failed = jobs.collect(profile, lambda text: search.update(text=text))
         for j in early:
             j["text"] = match.plain(j["text"])
+        added = load("added.json", [])
+        for j in added:
+            match.analyse(j, profile)
+        if added:
+            save("added.json", added)
         save("jobs.json", {"date": f"{date.today():%d %B %Y}", "feeds": working, "failed": failed, "jobs": early})
     except Exception as error:
         search["error"] = f"The search failed ({type(error).__name__}). Check your internet connection and try again."
@@ -79,13 +91,69 @@ def start_search(profile):
             threading.Thread(target=run_search, args=(profile,), daemon=True).start()
 
 
+def found_jobs():
+    """Jobs from the last search plus the ones added by hand."""
+    found = load("jobs.json", {"jobs": []})["jobs"]
+    added = load("added.json", [])
+    links = {j["link"] for j in added}
+    return added + [j for j in found if j["link"] not in links]
+
+
+def load_tracker():
+    """{link: {state, applied, next, next_what, note, history, job}}"""
+    tracker = load("tracker.json", None)
+    if tracker is None:  # the first version only stored "Applied" or "Skipped"
+        tracker = {link: {"state": state, "applied": "", "next": "", "next_what": "", "note": "", "history": [], "job": find_in_search(link)}
+                   for link, state in load("status.json", {}).items()}
+    return tracker
+
+
+def find_in_search(link):
+    return next((j for j in found_jobs() if j["link"] == link), None)
+
+
 def find(link):
-    return next((j for j in load("jobs.json", {"jobs": []})["jobs"] if j["link"] == link), None)
+    """Tracked jobs stay available after the company takes the posting down."""
+    return find_in_search(link) or (load_tracker().get(link) or {}).get("job")
+
+
+def set_stage(j, state):
+    tracker, today = load_tracker(), date.today().isoformat()
+    entry = tracker.get(j["link"]) or {"state": "", "applied": "", "next": "", "next_what": "", "note": "", "history": []}
+    if state and state != entry["state"]:
+        entry["history"].append({"date": today, "state": state})
+        if state in WAITING and not entry["applied"]:
+            entry["applied"] = today
+    entry |= {"state": state, "job": j}
+    if state or entry["note"] or entry["next"]:
+        tracker[j["link"]] = entry
+    else:
+        tracker.pop(j["link"], None)
+    save("tracker.json", tracker)
+
+
+def reminders(tracker):
+    """Dates coming up in a week or already past, and applications with no news for a while."""
+    today, out = date.today(), []
+    for link, t in tracker.items():
+        if not t["job"] or t["state"] in ("Rejected", "Skipped"):
+            continue
+        name = f"{t['job']['title']} at {t['job']['company']}"
+        if t["next"]:
+            days = (date.fromisoformat(t["next"]) - today).days
+            if days <= 7:
+                when = "today" if days == 0 else "tomorrow" if days == 1 else f"in {days} days" if days > 0 else f"{-days} day{'s' * (days < -1)} ago"
+                out.append((days, link, f"{t['next_what'] or 'Deadline'} {when}: {name}"))
+        elif t["state"] == "Applied" and t["history"]:
+            since = (today - date.fromisoformat(t["history"][-1]["date"])).days
+            if since >= FOLLOW_UP_DAYS:
+                out.append((99, link, f"No news for {since} days. Consider a short follow-up: {name}"))
+    return [{"link": link, "text": text} for _, link, text in sorted(out)]
 
 
 def resume_path(j):
     name = re.sub(r"[^A-Za-z0-9]+", "-", f"{j['company']} {j['title']}").strip("-")[:70]
-    return DATA / "resumes" / f"{name}-{__import__('hashlib').sha1(j['link'].encode()).hexdigest()[:6]}.docx"
+    return DATA / "resumes" / f"{name}-{hashlib.sha1(j['link'].encode()).hexdigest()[:6]}.docx"
 
 
 @app.get("/")
@@ -93,18 +161,83 @@ def home():
     profile = load("profile.json", None)
     if not profile:
         return redirect(url_for("profile_page"))
-    found, states = load("jobs.json", None), load("status.json", {})
+    found, tracker = load("jobs.json", None), load_tracker()
     rows = []
-    for j in (found or {"jobs": []})["jobs"]:
-        state = states.get(j["link"], "")
+    for j in found_jobs():
+        state = (tracker.get(j["link"]) or {}).get("state", "")
         if state != "Skipped" or request.args.get("skipped"):
             rows.append({**j, "state": state})
-    data = json.dumps({"jobs": report.rows_for_page(rows), "labels": match.LABELS, "app": ""}).replace("<", "\\u003c")
+    data = json.dumps({"jobs": report.rows_for_page(rows), "labels": match.LABELS, "tiers": company.LABELS, "app": ""}).replace("<", "\\u003c")
     table = (jobs.ROOT / "templates" / "list.html").read_text(encoding="utf-8").replace("__DATA__", data)
-    return render_template("home.html", found=found, search=search, table=table, unlocks=match.unlocks(rows),
-                           counts={s: sum(j["status"] == s for j in rows) for s in match.LABELS},
-                           applied=sum(s == "Applied" for s in states.values()),
-                           skipped=sum(s == "Skipped" for s in states.values()))
+    return render_template("home.html", found=found, search=search, table=table if rows else "", unlocks=match.unlocks(rows),
+                           counts={s: sum(j["status"] == s for j in rows) for s in match.LABELS}, searches=report.SEARCHES,
+                           applied=sum(t["state"] in WAITING | {"Offer", "Rejected"} for t in tracker.values()),
+                           skipped=sum(t["state"] == "Skipped" for t in tracker.values()), reminders=reminders(tracker))
+
+
+@app.get("/applications")
+def applications():
+    tracker = load_tracker()
+    groups = [(s, sorted(((link, t) for link, t in tracker.items() if t["state"] == s and t["job"]),
+                         key=lambda x: (x[1]["next"] or "9999", x[1]["applied"]))) for s in STAGES if s != "Skipped"]
+    sent = [t for t in tracker.values() if t["applied"] or t["state"] in WAITING | {"Offer", "Rejected"}]
+    return render_template("applications.html", groups=[g for g in groups if g[1]], reminders=reminders(tracker), sent=len(sent),
+                           replies=sum(any(h["state"] in ("Replied", "Online test", "Interview", "Offer") for h in t["history"]) for t in sent),
+                           interviews=sum(any(h["state"] in ("Interview", "Offer") for h in t["history"]) for t in sent))
+
+
+@app.post("/track")
+def track():
+    """Stage, next date and notes for one job."""
+    j, form = chosen_job(), request.form
+    state = form.get("state", "")
+    set_stage(j, state if state in STAGES else "")
+    tracker = load_tracker()
+    entry = tracker.get(j["link"]) or {"state": "", "applied": "", "history": [], "job": j}
+    for key in ("applied", "next"):
+        try:
+            entry[key] = date.fromisoformat(form.get(key, "")).isoformat()
+        except ValueError:
+            entry[key] = entry.get("applied", "") if key == "applied" and key not in form else ""
+    if state == "Applied" and not entry["applied"]:
+        entry["applied"] = date.today().isoformat()
+    entry["next_what"] = form.get("next_what", "").strip()[:80]
+    entry["note"] = form.get("note", "").strip()[:5000]
+    if entry["state"] or entry["next"] or entry["note"]:
+        tracker[j["link"]] = entry
+    else:
+        tracker.pop(j["link"], None)
+    save("tracker.json", tracker)
+    flash("Saved.")
+    return redirect(url_for("job_page", link=j["link"]) + "#track")
+
+
+@app.get("/add")
+def add_page():
+    if not load("profile.json", None):
+        return redirect(url_for("profile_page"))
+    return render_template("add.html", searches=report.SEARCHES, form={})
+
+
+@app.post("/add")
+def add_job():
+    """A job copied from LinkedIn, Internshala or anywhere else."""
+    form = {k: request.form.get(k, "").strip() for k in ("title", "company", "location", "link", "text")}
+    problem = ("Fill in the job title and company." if not form["title"] or not form["company"] else
+               "The link must start with https:// or http://" if form["link"] and not re.match(r"https?://\S+$", form["link"]) else
+               "Paste the full job description, so the skills can be checked." if len(form["text"]) < 80 else "")
+    if problem:
+        flash(problem)
+        return render_template("add.html", searches=report.SEARCHES, form=form), 400
+    text = form["text"][:30000]
+    link = form["link"] or f"added:{hashlib.sha1((form['company'] + form['title'] + text).encode()).hexdigest()[:12]}"
+    j = jobs.job(form["company"], form["title"], form["location"], link, html.escape(text).replace("\n", "<br>"))
+    j |= {"category": report.category(j["title"]) or "Other", "level": match.level(j["title"], text) or "entry", "new": True}
+    match.analyse(j, load("profile.json", None))
+    j["text"] = match.plain(j["text"])
+    j = company.describe(j | {"source": "added"}, j["text"])
+    save("added.json", [j] + [x for x in load("added.json", []) if x["link"] != link])
+    return redirect(url_for("job_page", link=link))
 
 
 @app.get("/profile")
@@ -186,10 +319,12 @@ def job_page():
         return redirect(url_for("profile_page"))
     if not j:
         return render_template("missing.html", link=request.args.get("link", "")), 404
+    if "tier" not in j:
+        company.describe(j, match.plain(j["text"]))
     path = resume_path(j)
     draft = path.with_suffix(".json")
-    return render_template("job.html", j=j, labels=match.LABELS, advice=match.advice(j), claude=resume.claude_ready(),
-                           state=load("status.json", {}).get(j["link"], ""), path=path if path.exists() else None,
+    return render_template("job.html", j=j, tier=company.LABELS[j["tier"]], labels=match.LABELS, advice=match.advice(j), claude=resume.claude_ready(),
+                           t=load_tracker().get(j["link"]) or {}, stages=STAGES, path=path if path.exists() else None,
                            draft=json.loads(draft.read_text(encoding="utf-8")) if draft.exists() and path.exists() else None)
 
 
@@ -239,14 +374,12 @@ def autofill():
 
 @app.post("/state")
 def set_state():
+    """The quick buttons."""
     j, state = chosen_job(), request.form.get("state", "")
-    states = load("status.json", {})
-    if state in ("Applied", "Skipped"):
-        states[j["link"]] = state
-    else:
-        states.pop(j["link"], None)
-    save("status.json", states)
-    return redirect(url_for("home") if state else url_for("job_page", link=j["link"]))
+    set_stage(j, state if state in STAGES else "")
+    if state == "Skipped":
+        return redirect(url_for("home"))
+    return redirect(url_for("job_page", link=j["link"]) + "#track")
 
 
 def already_running():

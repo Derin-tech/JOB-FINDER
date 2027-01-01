@@ -1,5 +1,6 @@
 import pytest
 
+import company
 import match
 import report
 
@@ -139,6 +140,7 @@ def test_unlocks():
 def test_pages_escape_job_text():
     job = check(req("Python"), title="<script>alert(1)</script> Software Intern")
     job |= {"link": "https://x.test/1", "company": "x", "category": "Backend", "new": True}
+    company.describe(job, job["text"])
     assert "<script>alert" not in report.full_page([job])
     assert "<script>alert" not in report.email_page([job], [job], 1, [], True)
 
@@ -154,3 +156,7 @@ def test_fast_check_never_hides_a_skill():
 def test_city_in_the_title():
     job = check(req("Python"), title="Software Engineer Intern - Austin, TX", location="In-Office")
     assert job["countries"] == ["United States"]
+
+
+def test_a_skill_is_listed_once():
+    assert check(req("Python or Docker", "Python or Kafka"))["have"] == ["Python"]

@@ -59,6 +59,9 @@ candidates = sorted(set(candidates + read_list("companies.txt")))
 with ThreadPoolExecutor(max_workers=10) as pool:
     found = [x for x in pool.map(check, candidates) if x]
 
+# These need a key or often have no openings for a while, so an empty result does not remove them.
+found = sorted(set(found) | {x for x in candidates if x.startswith(("adzuna", "workday-india", "yc", "himalayas", "workable"))})
+
 if found:
     Path("companies.txt").write_text("\n".join(found) + "\n", encoding="utf-8")
     print(f"\nSaved {len(found)} feeds")

@@ -300,7 +300,7 @@ def analyse(job, profile):
 
     mine = with_implied(profile.get("skills", []))
     label = " or ".join
-    job["have"] = [" / ".join([s for s in g if s in mine]) for g in groups if mine & set(g)]
+    job["have"] = list(dict.fromkeys(" / ".join(s for s in g if s in mine) for g in groups if mine & set(g)))
     missing = [g for g in groups if not mine & set(g)]
     job["missing"] = [label(g) for g in missing]
     job["missing_groups"] = missing
@@ -326,6 +326,8 @@ def analyse(job, profile):
             job["blockers"].append(f"Based in {place} and seems to need citizenship or clearance")
         else:
             job["notes"].append(f"Based in {place}. Ask whether they sponsor a visa or hire from {home}.")
+    elif "worldwide" in job["location"].lower():
+        job["notes"].append("Remote and open worldwide, according to the listing.")
     elif not where:
         job["notes"].append("Country not clear. Check that they hire from where you live.")
 
@@ -337,11 +339,11 @@ def analyse(job, profile):
         job["notes"].append("No skills recognised in the requirements. Read the posting.")
     elif not missing:
         job["status"] = "almost" if job["gaps"] else "eligible"
-    elif len(missing) == 1 or (len(missing) <= 3 and len(job["have"]) >= len(missing)):
+    elif len(missing) == 1 or (len(missing) <= 3 and len(groups) >= 2 * len(missing)):
         job["status"] = "almost"
     else:
         job["status"] = "stretch"
-    job["score"] = round(100 * len(job["have"]) / len(groups)) if groups else 0
+    job["score"] = round(100 * (len(groups) - len(missing)) / len(groups)) if groups else 0
     return job
 
 

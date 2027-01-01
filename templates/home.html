@@ -5,12 +5,16 @@
 <p class="muted">This usually takes a minute or two. The page refreshes when it is done.</p></div>
 <script>setInterval(async () => { try { const s = await (await fetch("/progress")).json();
 document.getElementById("progress").textContent = s.text + "…"; if (!s.running) location.reload(); } catch {} }, 1500);</script>{% endif %}
+{% if reminders %}<div class="panel"><h2>Coming up</h2>{% for r in reminders %}<div><a href="{{ url_for('job_page', link=r.link) }}#track">{{ r.text }}</a></div>{% endfor %}</div>{% endif %}
 {% if found %}
-<p><b>{{ counts.eligible }}</b> you are eligible for · <b>{{ counts.almost }}</b> you almost fit · <b>{{ applied }}</b> applied</p>
+<p><b>{{ counts.eligible }}</b> you are eligible for · <b>{{ counts.almost }}</b> you almost fit · <a href="/applications"><b>{{ applied }}</b> applied</a></p>
 <div class="row"><form method="post" action="/search"><button class="quiet" data-busy="Searching…" {% if search.running %}disabled{% endif %}>Search again</button></form>
 <span class="muted">Last search: {{ found.date }}, {{ found.feeds }} feeds{% if found.failed %}, {{ found.failed|length }} failed{% endif %}</span></div>
 {% if unlocks %}<div class="panel"><h2>Learn one skill, become eligible for more</h2>
 {% for s, n in unlocks %}<div><b>{{ s }}</b>: {{ n }} more job{{ "s" if n > 1 }}</div>{% endfor %}</div>{% endif %}
+<details class="panel"><summary>Search LinkedIn, Internshala and others</summary>
+<p>These sites do not allow automatic reading. Open a search, then paste a job you like into <a href="/add">Add a job</a> to get your match and resume.</p>
+<div class="row">{% for name, url in searches.items() %}<a href="{{ url }}" target="_blank" rel="noopener">{{ name }}</a>{% endfor %}</div></details>
 {{ table|safe }}
 {% if skipped %}<p class="muted">{{ skipped }} skipped. <a href="/?skipped=1">Show them</a></p>{% endif %}
 {% elif not search.running %}<div class="panel"><p>Your profile is ready.</p>

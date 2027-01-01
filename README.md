@@ -20,6 +20,11 @@ It opens http://127.0.0.1:5000.
 4. **Apply.** "Open the form and fill it in" opens Edge or Chrome, adds your contact details and attaches the resume.
    You answer the remaining questions and press Submit. The project never submits for you.
 
+5. **Track it.** Set the stage, next date and notes on the job's page. **Applications** shows everything, with reminders for dates in the
+   next week and for applications with no news after 10 days.
+
+**Add a job** takes a posting you copied from LinkedIn, Internshala, Unstop or anywhere else and gives the same match and resume.
+
 ### Better resumes with Claude (optional)
 
 Without it, your own resume is reordered so the most relevant skills and points come first. With it, Claude rewrites the
@@ -37,6 +42,10 @@ GitHub Actions runs `jobs.py` at 7 PM IST. Repository secrets (Settings → Secr
 |---|---|
 | `EMAIL_ADDRESS`, `EMAIL_APP_PASSWORD` | Gmail address and app password |
 | `PROFILE_JSON` | Copy it from the bottom of **My profile** in the app. It has no name, contact details or resume text |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | Optional. A free key from https://developer.adzuna.com adds jobs from many Indian job sites |
+
+Each email shows at most 17 jobs: the best matches that were not in an earlier email. The rest wait for the next day, and the attachment
+always has everything.
 
 Without `PROFILE_JSON` the email still arrives, but nothing is matched to you. The "Should I apply?" links in the email
 open the app on your computer, so start it first.
@@ -54,6 +63,7 @@ This repository is public. Your resume, profile and tailored resumes are saved i
 | `app.py`, `templates/` | The local app |
 | `jobs.py` | Fetches the feeds and sends the email |
 | `match.py` | Skills, countries and eligibility rules |
+| `company.py` | Company types (edit the lists here), pay and warnings about unpaid work or fees |
 | `resume.py` | Reads resumes and tailors them |
 | `autofill.py` | Fills in application forms |
 | `report.py` | The email and the filter page |
@@ -63,5 +73,6 @@ This repository is public. Your resume, profile and tailored resumes are saved i
 ## Limits
 
 - Matching reads words in the posting, so it can be wrong. Read the posting before you apply.
-- Only the feeds in `companies.txt` are checked. Google, Microsoft, Meta, Apple, LinkedIn and Indeed are not covered.
+- Only the feeds in `companies.txt` are checked. LinkedIn and Internshala do not allow automated
+  reading, and Unstop blocks it, so they get search links and **Add a job** instead. Google, Microsoft, Meta and Apple are not covered.
 - Autofill knows Greenhouse, Lever and Ashby forms. Workday, Amazon and others need a sign-in.

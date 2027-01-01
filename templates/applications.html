@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}My applications{% endblock %}{% block body %}
+<h1>My applications</h1>
+{% if groups %}<p><b>{{ sent }}</b> sent · <b>{{ replies }}</b> got a reply · <b>{{ interviews }}</b> reached an interview</p>
+{% if reminders %}<section class="panel"><h2>Coming up</h2>{% for r in reminders %}<div><a href="{{ url_for('job_page', link=r.link) }}#track">{{ r.text }}</a></div>{% endfor %}</section>{% endif %}
+{% for stage, rows in groups %}<section class="panel"><h2>{{ stage }} ({{ rows|length }})</h2><div class="scroll"><table>
+<tr><th>Job</th><th>Applied</th><th>Next date</th><th>Notes</th></tr>
+{% for link, t in rows %}<tr><td><a href="{{ url_for('job_page', link=link) }}#track">{{ t.job.title }}</a><br><span class="muted">{{ t.job.company }}</span></td>
+<td>{{ t.applied or "–" }}</td><td>{{ t.next or "–" }}{% if t.next %}<br><span class="muted">{{ t.next_what or "Deadline" }}</span>{% endif %}</td><td>{{ t.note|truncate(120) }}</td></tr>{% endfor %}</table></div></section>{% endfor %}
+{% else %}<div class="panel"><p>Nothing here yet. Open a job and press <b>I applied</b>, or save it with a deadline, and it appears here.</p><a class="button" href="/">See my matches</a></div>{% endif %}
+<p class="muted">Saved only on this computer.</p>{% endblock %}
