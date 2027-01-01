@@ -27,4 +27,5 @@ jobs:
                   git config user.email "github-actions@github.com"
                   git add seen.json
                   git diff --cached --quiet || git commit -m "Update seen jobs"
+                  git pull --rebase
                   git push
