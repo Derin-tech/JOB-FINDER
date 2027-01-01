@@ -17,8 +17,10 @@ It opens http://127.0.0.1:5000.
 1. **Upload your resume** and check the details and skills it found.
 2. **Browse matches.** Each job shows what you have, what is missing, what blocks you (degree, graduation year, visa) and suggestions.
 3. **Choose "Yes, make my resume for this job".** You get a DOCX you can edit.
-4. **Apply.** "Open the form and fill it in" opens Edge or Chrome, adds your contact details and attaches the resume.
-   You answer the remaining questions and press Submit. The project never submits for you.
+4. **Apply.** "Prepare my application" opens the form in Edge or Chrome, attaches the resume and fills in what your profile answers.
+   The job's page lists every answer and what is still open. On Greenhouse, Lever and Ashby forms, **Send my application** then
+   presses Submit once, only if the form still has the answers you were shown, and marks the job as Applied when the site confirms it.
+   Agreements, personal questions and CAPTCHAs are always yours. Save common answers (city, start date, expected pay) under **My profile**.
 
 5. **Track it.** Set the stage, next date and notes on the job's page. **Applications** shows everything, with reminders for dates in the
    next week and for applications with no news after 10 days.
@@ -68,7 +70,7 @@ This repository is public. Your resume, profile and tailored resumes are saved i
 | `match.py` | Skills, countries and eligibility rules |
 | `company.py` | Company types (edit the lists here), pay and warnings about unpaid work or fees |
 | `resume.py` | Reads resumes and tailors them |
-| `autofill.py` | Fills in application forms |
+| `autofill.py` | Fills in application forms and sends them after you approve |
 | `letters.py` | Cover letter and follow-up drafts |
 | `report.py`, `pdf_report.py` | The email, the filter page and the PDF |
 | `find_companies.py` | Tests candidate feeds and rewrites `companies.txt` |
@@ -79,4 +81,4 @@ This repository is public. Your resume, profile and tailored resumes are saved i
 - Matching reads words in the posting, so it can be wrong. Read the posting before you apply.
 - Only the feeds in `companies.txt` are checked. LinkedIn and Internshala do not allow automated
   reading, and Unstop blocks it, so they get search links and **Add a job** instead. Google, Microsoft, Meta and Apple are not covered.
-- Autofill knows Greenhouse, Lever and Ashby forms. Workday, Amazon and others need a sign-in.
+- Sending works on Greenhouse, Lever and Ashby forms. Workday, Amazon and others need a sign-in, so you finish those yourself.

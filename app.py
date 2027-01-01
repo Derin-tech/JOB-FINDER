@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import webbrowser
 from collections import Counter
 from datetime import date, timedelta
@@ -20,6 +21,7 @@ from urllib.parse import urlsplit
 
 from flask import Flask, Response, abort, flash, g, redirect, render_template, request, send_file, url_for
 
+import autofill
 import company
 import jobs
 import letters
@@ -34,6 +36,9 @@ LEVELS = {"internship": "Internships", "entry": "Entry-level jobs"}
 STAGES = ["Saved", "Applied", "Replied", "Online test", "Interview", "Offer", "Rejected", "Skipped"]
 WAITING = {"Applied", "Replied", "Online test", "Interview"}
 FOLLOW_UP_DAYS = 10
+# Saved answers for application forms: {profile key: question shown on the profile page}
+ANSWERS = {"city": "City you live in", "website": "Website or portfolio", "preferred": "Preferred first name", "start": "When you can start, or notice period",
+           "pay": "Expected pay", "heard": "How you usually hear about jobs"}
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
 RESTART = 3  # exit code that asks the small program in the window to start the app again
@@ -192,6 +197,7 @@ def home():
     profile = load("profile.json", None)
     if not profile:
         return redirect(url_for("profile_page"))
+    record_sent()
     found, tracker = load("jobs.json", None), load_tracker()
     rows = []
     for j in found_jobs():
@@ -208,6 +214,7 @@ def home():
 
 @app.get("/applications")
 def applications():
+    record_sent()
     tracker = load_tracker()
     groups = [(s, sorted(((link, t) for link, t in tracker.items() if t["state"] == s and t["job"]),
                          key=lambda x: (x[1]["next"] or "9999", x[1]["applied"]))) for s in STAGES if s != "Skipped"]
@@ -309,7 +316,7 @@ def profile_page():
     keys = ("skills", "grad_year", "degree", "experience", "home", "countries", "remote", "levels")
     daily = json.dumps({k: profile[k] for k in keys}) if profile else ""
     return render_template("profile.html", p=profile, skills=match.SKILLS, countries=sorted(match.COUNTRIES),
-                           levels=LEVELS, daily=daily, checks=resume.check(profile["resume"]) if profile else [])
+                           levels=LEVELS, daily=daily, answers=ANSWERS, checks=resume.check(profile["resume"]) if profile else [])
 
 
 @app.post("/resume")
@@ -341,6 +348,8 @@ def save_profile():
         return redirect(url_for("profile_page"))
     for key in ("name", "email", "phone", "linkedin", "github"):
         profile[key] = form.get(key, "").strip()
+    for key in ANSWERS:
+        profile[key] = form.get(key, profile.get(key, "")).strip()[:200]
     year = form.get("grad_year", "").strip()
     profile["grad_year"] = int(year) if re.fullmatch(r"20\d\d", year) else ""
     try:
@@ -382,11 +391,12 @@ def job_page():
     if not j:
         feed = request.args.get("feed", "")
         return render_template("missing.html", link=request.args.get("link", ""), feed=feed if feed in jobs.read_list("companies.txt") else ""), 404
+    record_sent()
     if "tier" not in j:
         company.describe(j, match.plain(j["text"]))
     path = resume_path(j)
     draft = path.with_suffix(".json")
-    return render_template("job.html", j=j, letter=letters.cover(profile, j), follow_up=letters.follow_up(profile, j, load_tracker().get(j["link"]) or {}), tier=company.LABELS[j["tier"]], labels=match.LABELS, advice=match.advice(j), claude=resume.claude_ready(),
+    return render_template("job.html", j=j, sends=sends(j), sent=already_sent(j["link"]), letter=letters.cover(profile, j), follow_up=letters.follow_up(profile, j, load_tracker().get(j["link"]) or {}), tier=company.LABELS[j["tier"]], labels=match.LABELS, advice=match.advice(j), claude=resume.claude_ready(),
                            t=load_tracker().get(j["link"]) or {}, stages=STAGES, path=path if path.exists() else None,
                            draft=json.loads(draft.read_text(encoding="utf-8")) if draft.exists() and path.exists() else None)
 
@@ -443,19 +453,91 @@ def download():
     return send_file(resume_path(j), as_attachment=True)
 
 
+def apply_file(link):
+    return DATA / "apply" / f"{hashlib.sha1(link.encode()).hexdigest()[:16]}.json"
+
+
+def sends(j):
+    return bool(autofill.SEND_HOSTS.match(urlsplit(j["apply"]).hostname or ""))
+
+
+def apply_status(link):
+    """What the browser window last reported. A window that stopped reporting was closed."""
+    path = apply_file(link)
+    if not path.exists():
+        return {"state": ""}
+    status = json.loads(path.read_text(encoding="utf-8"))
+    quiet = time.time() - status["time"]
+    if status["state"] == "opening" and quiet > 120 or status["state"] == "review" and quiet > 20:
+        return {"state": "closed"}
+    if status["state"] == "sending" and quiet > 20:
+        return {"state": "unsure"}
+    return status
+
+
+def record_sent():
+    """Marks confirmed applications as Applied, also when the job's page was not open."""
+    for path in (DATA / "apply").glob("*.json"):
+        status = json.loads(path.read_text(encoding="utf-8"))
+        if status["state"] == "sent" and not status.get("recorded"):
+            j = find(status["link"])
+            if j and not already_sent(status["link"]):
+                set_stage(j, "Applied")
+            path.write_text(json.dumps(status | {"recorded": True}), encoding="utf-8")
+
+
+def already_sent(link):
+    return (load_tracker().get(link) or {}).get("state") in WAITING | {"Offer", "Rejected"}
+
+
 @app.post("/autofill")
-def autofill():
+def start_form():
+    """Opens the form in a browser window and fills it in. Nothing is sent here."""
     j, profile = chosen_job(), load("profile.json", None)
-    path = resume_path(j)
+    path, letter = resume_path(j), request.form.get("letter", "").strip() if "use_letter" in request.form else ""
+    back = url_for("job_page", link=j["link"]) + "#apply"
     if not path.exists():
         abort(400)
+    if already_sent(j["link"]):
+        flash("You already applied for this job.")
+        return redirect(back)
+    if re.search(r"\[[^\]]{12,}\]", letter):
+        flash("Replace the parts in [brackets] in the cover letter first, or untick it.")
+        return redirect(back)
+    if apply_status(j["link"])["state"] in ("opening", "review", "sending"):
+        flash("The form for this job is already open in a browser window.")
+        return redirect(back)
+    status = apply_file(j["link"])
+    status.parent.mkdir(parents=True, exist_ok=True)
+    order = status.with_suffix(".send")
+    order.unlink(missing_ok=True)
+    status.write_text(json.dumps({"state": "opening", "time": time.time(), "link": j["link"]}), encoding="utf-8")
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as task:
-        json.dump({"url": j["apply"] or j["link"], "resume": str(path),
-                   "profile": {k: profile.get(k, "") for k in ("name", "email", "phone", "linkedin", "github")}}, task)
+        json.dump({"url": j["apply"] or j["link"], "link": j["link"], "resume": str(path), "letter": letter, "status": str(status),
+                   "command": str(order), "job": {"countries": j["countries"]},
+                   "profile": {k: profile.get(k, "") for k in ("name", "email", "phone", "linkedin", "github", "home", "grad_year", *ANSWERS)}}, task)
     with open(DATA / "autofill.log", "w", encoding="utf-8") as log:
         subprocess.Popen([sys.executable, str(jobs.ROOT / "autofill.py"), task.name], stdout=log, stderr=log)
-    flash("A browser window is opening with the form. Check every answer, fill in the rest, and press Submit yourself.")
-    return redirect(url_for("job_page", link=j["link"]) + "#apply")
+    return redirect(back)
+
+
+@app.get("/apply-status")
+def apply_progress():
+    record_sent()
+    return apply_status(request.args.get("link", ""))
+
+
+@app.post("/send")
+def send():
+    """You pressed Send: allow the browser window to press Submit, for exactly the answers shown."""
+    j, digest = chosen_job(), request.form.get("digest", "")
+    status = apply_status(j["link"])
+    if already_sent(j["link"]) or status["state"] != "review" or not status["can_send"] or status["missing"] or digest != status["digest"]:
+        return {"ok": False, "note": "The form changed or is not ready. Check the answers and try again."}, 409
+    temporary = apply_file(j["link"]).with_suffix(".send.tmp")
+    temporary.write_text(digest, encoding="utf-8")
+    temporary.replace(apply_file(j["link"]).with_suffix(".send"))
+    return {"ok": True}
 
 
 @app.post("/state")

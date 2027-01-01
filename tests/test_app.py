@@ -197,3 +197,41 @@ def test_calendar_report_and_letters(client):
     page = client.get("/job", query_string={"link": LINK}).data.decode()
     letter = page.split('id="cover"')[1].split("</textarea>")[0]
     assert "Python" in letter and "Docker" not in letter.split("One example")[0]
+
+
+def test_prepare_review_and_send(client, monkeypatch):
+    import json
+    import time
+    opened = []
+    monkeypatch.setattr(site.subprocess, "Popen", lambda args, **k: opened.append(json.loads(open(args[2], encoding="utf-8").read())))
+    ready(client)
+    client.post("/profile", data={"name": "Asha Rao", "home": "India", "city": "Kochi", "grad_year": "2029"})
+    client.post("/tailor", data={"link": LINK})
+    client.post("/autofill", data={"link": LINK, "use_letter": "on", "letter": "Hi [One sentence: why them?]"})
+    assert not opened
+    client.post("/autofill", data={"link": LINK, "letter": "not ticked"})
+    assert opened[0]["profile"]["city"] == "Kochi" and opened[0]["letter"] == ""
+    client.post("/autofill", data={"link": LINK})
+    assert len(opened) == 1  # one window for each job
+    path, order = site.apply_file(LINK), site.apply_file(LINK).with_suffix(".send")
+    status = {"state": "review", "time": time.time(), "link": LINK, "can_send": True, "missing": ["Why us?"], "answers": [], "digest": "abc"}
+    path.write_text(json.dumps(status))
+    assert client.post("/send", data={"link": LINK, "digest": "abc"}).status_code == 409
+    path.write_text(json.dumps(status | {"missing": []}))
+    assert client.post("/send", data={"link": LINK, "digest": "old"}).status_code == 409 and not order.exists()
+    assert client.post("/send", data={"link": LINK, "digest": "abc"}).status_code == 200 and order.read_text() == "abc"
+    path.write_text(json.dumps(status | {"time": time.time() - 60}))
+    assert client.get("/apply-status", query_string={"link": LINK}).json["state"] == "closed"
+    path.write_text(json.dumps({"state": "sent", "time": time.time(), "link": LINK}))
+    client.get("/")
+    assert site.load_tracker()[LINK]["state"] == "Applied"
+    client.post("/autofill", data={"link": LINK})
+    assert len(opened) == 1  # never twice for the same job
+    assert client.post("/send", data={"link": LINK, "digest": "abc"}).status_code == 409
+
+
+def test_saved_answers_stay_out_of_the_daily_text(client):
+    ready(client)
+    client.post("/profile", data={"grad_year": "2029", "city": "Kochi", "pay": "30000 a month"})
+    daily = client.get("/profile").data.decode().split('aria-label="Profile for the daily email"')[1].split("</textarea>")[0]
+    assert "Kochi" not in daily and "30000" not in daily and site.load("profile.json", None)["city"] == "Kochi"

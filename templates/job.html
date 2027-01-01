@@ -25,15 +25,52 @@
 <details><summary>Preview</summary><div class="sheet">{% for s in draft.sections %}<h3>{{ s.title }}</h3>{% for l in s.lines %}<p>{{ "• " if l.bullet }}{{ l.text }}</p>{% endfor %}{% endfor %}</div></details>{% endif %}
 <p><a class="button quiet" href="{{ url_for('download', link=j.link) }}">Download DOCX</a></p>
 <p class="muted">You can edit and save this file before you apply; autofill uses the saved version:<br>{{ path }}</p></section>
-<section class="panel" id="apply"><h2>Apply</h2><div class="row">
-{% if web %}<form method="post" action="/autofill">{{ link_field() }}<button data-busy="Opening…">Open the form and fill it in</button></form>
+<section class="panel" id="apply"><h2>Apply</h2>
+{% if sent %}<p class="ok">✓ You applied for this job.</p>
+{% else %}{% if web %}<p class="muted">{% if sends %}The app fills in the form in a browser window and lists every answer here. Nothing is sent until you press <b>Send</b>.
+{% else %}This site needs more steps or a sign-in, so the app only fills in the basics. You finish and submit in the browser window.{% endif %}</p>
+<form method="post" action="/autofill" id="prepare">{{ link_field() }}
+<p><label><input type="checkbox" name="use_letter"> Attach the cover letter below, if the form has a place for it</label></p></form>{% endif %}
+<div class="row">{% if web %}<button form="prepare" data-busy="Opening…">Prepare my application</button>
 <a class="button quiet" href="{{ j.link }}" target="_blank" rel="noopener">Apply by hand</a>{% endif %}
 <form method="post" action="/state">{{ link_field() }}<button class="quiet" name="state" value="Applied">I applied</button></form></div>
-<p class="muted">Autofill adds your contact details and this resume where it recognises the form. It never presses Submit.{% if not j.apply %} This site needs more steps or a sign-in, so expect to do most of it by hand.{% endif %}</p></section>{% endif %}
+<div id="review" hidden style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px"><p id="say" role="status"></p>
+<ul id="missing" class="gap"></ul><div class="scroll"><table><tbody id="answers"></tbody></table></div>
+<p><button type="button" id="send" hidden>Send my application</button></p></div>
+<script>
+const link = {{ j.link|tojson }}, get = id => document.getElementById(id);
+const SAY = {opening: "Opening the form in a browser window…", sending: "Sending. If a CAPTCHA appears in the browser window, solve it there.",
+  unsure: "Submit was pressed, but the site has not confirmed it. Look at the browser window or your email. If it went through, press I applied. Do not send it again before you have checked.",
+  closed: "The browser window was closed. Nothing was sent from here.", failed: "The form could not be opened."};
+let digest = "", waiting = false, shown = "";
+function draw(s) {
+  get("review").hidden = !s.state;
+  const open = s.state === "review", key = JSON.stringify([s.state, s.digest, s.note, waiting]);
+  if (key === shown) return;
+  shown = key; digest = s.digest || "";
+  get("say").textContent = !open ? SAY[s.state] || "" : s.note ? s.note : waiting ? "Sending…" : s.missing.length ? "Answer these in the browser window. This list updates by itself." :
+    s.can_send ? "Everything required is filled in. Read the answers, then send." : "Check the form and submit it in the browser window.";
+  get("missing").replaceChildren(...(open ? s.missing : []).map(q => { const li = document.createElement("li"); li.textContent = q; return li; }));
+  get("answers").replaceChildren(...(open ? s.answers : []).map(a => { const tr = document.createElement("tr");
+    for (const t of [a.q, a.value]) { const td = document.createElement("td"); td.textContent = t; tr.append(td); } return tr; }));
+  get("send").hidden = !(open && s.can_send && !s.missing.length); get("send").disabled = waiting;
+}
+async function poll() {
+  try { const s = await (await fetch("/apply-status?link=" + encodeURIComponent(link))).json();
+    if (s.state === "sent") return location.reload();
+    if (s.note || s.state !== "review") waiting = false;
+    draw(s); } catch {}
+  setTimeout(poll, 1500);
+}
+get("send").onclick = async () => { waiting = true; get("send").disabled = true;
+  const r = await fetch("/send", {method: "POST", body: new URLSearchParams({link, digest})});
+  if (!r.ok) { waiting = false; shown = ""; get("say").textContent = (await r.json().catch(() => ({}))).note || "That did not work. Try again."; get("send").disabled = false; } };
+poll();
+</script>{% endif %}</section>{% endif %}
 <section class="panel" id="letter"><h2>Cover letter and follow-up</h2>
 <p class="muted">Drafts from your resume and this posting. Replace the parts in [brackets] before you send them. Changes here are not saved.</p>
 {% for id, title, text in [("cover", "Cover letter", letter), ("follow", "Follow-up after a week or two of silence", follow_up)] %}<details {{ "open" if loop.first }}><summary>{{ title }}</summary>
-<textarea id="{{ id }}" rows="{{ 13 if loop.first else 9 }}" aria-label="{{ title }}">{{ text }}</textarea><p><button type="button" class="quiet" data-copy="{{ id }}">Copy</button></p></details>{% endfor %}
+<textarea id="{{ id }}" {% if loop.first and path and web and not sent %}name="letter" form="prepare" {% endif %}rows="{{ 13 if loop.first else 9 }}" aria-label="{{ title }}">{{ text }}</textarea><p><button type="button" class="quiet" data-copy="{{ id }}">Copy</button></p></details>{% endfor %}
 <script>for (const b of document.querySelectorAll("[data-copy]")) b.onclick = async () => { const t = document.getElementById(b.dataset.copy);
 try { await navigator.clipboard.writeText(t.value); b.textContent = "Copied ✓"; } catch { t.select(); b.textContent = "Press Ctrl+C"; } setTimeout(() => b.textContent = "Copy", 2000); };</script></section>
 <section class="panel" id="track"><h2>Track this application</h2>
