@@ -3,19 +3,23 @@ import json
 import os
 import re
 import smtplib
-from datetime import date
+from concurrent.futures import ThreadPoolExecutor
 from email.message import EmailMessage
 from pathlib import Path
 
 import requests
 
-KEYWORD = r"\b(intern|internship|apprentice|trainee)\b"
+import report
+
 SEEN_FILE = Path("seen.json")
+INTERN = r"\b(intern|internship|apprentice|trainee)\b"
 PLACES = r"\b(india|bengaluru|bangalore|hyderabad|pune|chennai|mumbai|gurgaon|gurugram|noida|delhi|kochi|trivandrum|thiruvananthapuram)\b"
 URLS = {
     "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{}/jobs?content=true",
     "lever": "https://api.lever.co/v0/postings/{}?mode=json",
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/{}",
+    "smartrecruiters": "https://api.smartrecruiters.com/v1/companies/{}/postings?country=in&limit=100",
+    "amazon": "https://www.amazon.jobs/en/search.json?normalized_country_code%5B%5D=IND&base_query=intern&result_limit=100",
 }
 
 
@@ -24,129 +28,112 @@ def read_list(filename):
     return [x.strip() for x in lines if x.strip() and not x.startswith("#")]
 
 
-def job_dict(company, title, location, link, text):
+def job(company, title, location, link, text=""):
     return {"company": company, "title": title, "location": location or "",
             "link": link, "text": text or ""}
 
 
-def fetch(source, company):
-    response = requests.get(URLS[source].format(company), timeout=30)
-    response.raise_for_status()
-    data = response.json()
+def fetch_workday(company):
+    # company looks like: nvidia.wd5/NVIDIAExternalCareerSite
+    host, site = company.split("/")
+    tenant = host.split(".")[0]
+    base = f"https://{host}.myworkdayjobs.com"
+    found = []
+    for offset in range(0, 200, 20):
+        r = requests.post(f"{base}/wday/cxs/{tenant}/{site}/jobs", timeout=30,
+                          json={"limit": 20, "offset": offset, "searchText": "intern"})
+        r.raise_for_status()
+        posts = r.json().get("jobPostings", [])
+        for p in posts:
+            path = p.get("externalPath", "")
+            place = f"{p.get('locationsText', '')} {path.replace('-', ' ').replace('/', ' ')}"
+            found.append(job(tenant, p.get("title", ""), place, f"{base}/{site}{path}"))
+        if len(posts) < 20:
+            break
+    return found
 
+
+def fetch(source, company):
+    if source == "workday":
+        return fetch_workday(company)
+    r = requests.get(URLS[source].format(company), timeout=30)
+    r.raise_for_status()
+    data = r.json()
     if source == "greenhouse":
-        return [job_dict(company, j["title"], (j.get("location") or {}).get("name"),
-                         j["absolute_url"], html.unescape(j.get("content") or ""))
+        return [job(company, j["title"], (j.get("location") or {}).get("name"),
+                    j["absolute_url"], html.unescape(j.get("content") or ""))
                 for j in data["jobs"]]
     if source == "ashby":
-        return [job_dict(company, j["title"], j.get("location"),
-                         j["jobUrl"], j.get("descriptionPlain"))
+        return [job(company, j["title"], j.get("location"), j["jobUrl"],
+                    j.get("descriptionPlain")) for j in data["jobs"]]
+    if source == "smartrecruiters":
+        return [job(company, j["name"],
+                    f"{j.get('location', {}).get('city', '')}, India",
+                    f"https://jobs.smartrecruiters.com/{company}/{j['id']}")
+                for j in data["content"]]
+    if source == "amazon":
+        return [job("amazon", j["title"], f"{j.get('location', '')}, India",
+                    "https://www.amazon.jobs" + j["job_path"],
+                    f"{j.get('description', '')} {j.get('basic_qualifications', '')}")
                 for j in data["jobs"]]
-    return [job_dict(company, j["text"], j.get("categories", {}).get("location"),
-                     j["hostedUrl"],
-                     j.get("descriptionPlain", "") + " ".join(
-                         p.get("content", "") for p in j.get("lists", [])))
+    return [job(company, j["text"], j.get("categories", {}).get("location"),
+                j["hostedUrl"], j.get("descriptionPlain", "") + " ".join(
+                    p.get("content", "") for p in j.get("lists", [])))
             for j in data]
 
 
-def is_match(job):
-    tech = r"\b(software|engineer|engineering|developer|sde|data|machine learning|ml|ai|frontend|front-end|backend|back-end|full[ -]?stack|devops|security|qa)\b"
-    return bool(re.search(KEYWORD, job["title"], re.I)
-                and re.search(tech, job["title"], re.I)
-                and re.search(PLACES, job["location"], re.I))
-
-
-def find_skills(job, skills):
-    text = re.sub(r"<[^>]+>", " ", job["title"] + " " + job["text"])
-    return [s for s in skills
-            if re.search(rf"(?<!\w){re.escape(s)}(?!\w)", text, re.I)]
-
-
-def card(job):
-    e = html.escape
-    chips = "".join(
-        f'<span style="display:inline-block;background:#eef2ff;color:#3730a3;'
-        f'border-radius:12px;padding:4px 10px;margin:0 6px 6px 0;font-size:12px">'
-        f'{e(s)}</span>' for s in job["skills"])
-    return f"""
-    <div style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin-bottom:14px">
-      <div style="font-size:12px;color:#6366f1;font-weight:bold;text-transform:uppercase">{e(job['company'])}</div>
-      <div style="font-size:18px;color:#111827;font-weight:bold;margin:4px 0">{e(job['title'])}</div>
-      <div style="font-size:13px;color:#6b7280;margin-bottom:10px">📍 {e(job['location'])}</div>
-      <div>{chips}</div>
-      <a href="{e(job['link'])}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;border-radius:8px;padding:10px 18px;margin-top:8px;font-size:14px">View and apply →</a>
-    </div>"""
-
-
-def build_html(new, companies, openings, failed):
-    cards = "".join(card(j) for j in new) or (
-        '<div style="background:#ffffff;border-radius:12px;padding:24px;text-align:center;color:#374151">'
-        '🌱 Nothing new today. Good day to solve one DSA problem.</div>')
-    note = (f'<div style="font-size:12px;color:#9ca3af;margin-top:8px">Could not check: '
-            f'{html.escape(", ".join(failed))}</div>') if failed else ""
-    return f"""
-    <div style="background:#f3f4f6;padding:20px;font-family:Segoe UI,Arial,sans-serif">
-      <div style="max-width:600px;margin:auto">
-        <div style="background:#312e81;color:#ffffff;border-radius:14px;padding:24px;margin-bottom:16px">
-          <div style="font-size:22px;font-weight:bold">🚀 Your internship radar</div>
-          <div style="font-size:14px;color:#c7d2fe;margin-top:6px">{date.today():%d %B %Y}</div>
-          <div style="font-size:15px;margin-top:14px"><b>{len(new)}</b> new matches from <b>{openings}</b> openings at <b>{companies}</b> companies</div>
-        </div>
-        {cards}
-        <div style="font-size:12px;color:#6b7280;text-align:center">Check each posting's batch year before applying.</div>
-        {note}
-      </div>
-    </div>"""
-
-
-def send_email(address, password, text, page, count):
-    message = EmailMessage()
-    message["Subject"] = f"🚀 {count} new internship matches"
-    message["From"] = address
-    message["To"] = address
-    message.set_content(text)
-    message.add_alternative(page, subtype="html")
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-        server.login(address, password)
-        server.send_message(message)
+def safe_fetch(line):
+    try:
+        source, company = line.split()
+        return line, fetch(source, company)
+    except Exception as error:
+        print(f"{line}: {error}")
+        return line, None
 
 
 def main():
-    skills = read_list("skills.txt")
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        results = list(pool.map(safe_fetch, read_list("companies.txt")))
+
+    failed = [line for line, jobs in results if jobs is None]
+    tech = []
+    for _, jobs in results:
+        for j in jobs or []:
+            j["category"] = report.category(j["title"])
+            if j["category"] and re.search(PLACES, j["location"], re.I):
+                tech.append(j)
+
     seen = set(json.loads(SEEN_FILE.read_text() or "[]"))
-    matches, failed, companies, openings = [], [], 0, 0
+    interns = list({j["link"]: j for j in tech
+                    if re.search(INTERN, j["title"], re.I)}.values())
+    for j in interns:
+        j["new"] = j["link"] not in seen
+    new = [j for j in interns if j["new"]]
 
-    for line in read_list("companies.txt"):
-        try:
-            source, company = line.split()
-            jobs = fetch(source, company)
-            companies += 1
-            openings += len(jobs)
-            matches += [j for j in jobs if is_match(j)]
-        except Exception as error:
-            print(f"{line}: {error}")
-            failed.append(line)
-
-    new = [j for j in matches if j["link"] not in seen]
-    for job in new:
-        job["skills"] = find_skills(job, skills)
-    new.sort(key=lambda j: len(j["skills"]), reverse=True)
-
-    text = "\n\n".join(
-        f"{j['title']} - {j['company']}\n{j['location']}\n{j['link']}" for j in new
-    ) or "No new matches today."
-    page = build_html(new, companies, openings, failed)
-    print(f"{len(new)} new matches, {openings} openings, {companies} companies")
+    body = report.email_page(new, interns, tech, len(results) - len(failed), failed)
+    full = report.full_page(interns)
+    print(f"{len(new)} new, {len(interns)} open internships, {len(tech)} tech roles")
 
     address = os.getenv("EMAIL_ADDRESS")
     password = os.getenv("EMAIL_APP_PASSWORD")
-    if address and password:
-        send_email(address, password, text, page, len(new))
-        seen.update(j["link"] for j in new)
-        SEEN_FILE.write_text(json.dumps(sorted(seen), indent=2))
-    else:
-        Path("preview.html").write_text(page, encoding="utf-8")
-        print("Saved preview.html. Nothing was emailed.")
+    if not (address and password):
+        Path("preview.html").write_text(body, encoding="utf-8")
+        Path("all_jobs.html").write_text(full, encoding="utf-8")
+        print("Saved preview.html and all_jobs.html. Nothing was emailed.")
+        return
+
+    msg = EmailMessage()
+    msg["Subject"] = f"🚀 {len(new)} new internships, {len(interns)} open"
+    msg["From"] = msg["To"] = address
+    msg.set_content("Open this email in HTML view.")
+    msg.add_alternative(body, subtype="html")
+    msg.add_attachment(full.encode("utf-8"), maintype="text", subtype="html",
+                       filename="all_jobs.html")
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        server.login(address, password)
+        server.send_message(msg)
+    seen.update(j["link"] for j in new)
+    SEEN_FILE.write_text(json.dumps(sorted(seen), indent=2))
 
 
 if __name__ == "__main__":

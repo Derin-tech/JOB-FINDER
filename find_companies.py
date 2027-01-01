@@ -4,34 +4,47 @@ import re
 
 from jobs import PLACES, fetch, read_list
 
-CANDIDATES = """
-cred meesho phonepe groww razorpay razorpaysoftwareprivatelimited postman
-druva hackerrank inmobi mindtickle zeta upstox sharechat paytm dreamsports
-slice jupiter zepto swiggy urbancompany navi porter spinny yellowai
-observeai sarvam atlan hasura chargebee browserstack whatfix innovaccer
-rubrik databricks stripe mongodb cloudflare twilio gitlab elastic okta
-coinbase airbnb samsara purestorage nutanix confluent notion openai
+NAMES = """
+cred meesho phonepe groww razorpaysoftwareprivatelimited druva hackerrank inmobi
+mindtickle zeta upstox sharechat paytm dreamsports slice jupiter zepto swiggy
+urbancompany navi porter spinny yellowai observeai sarvam atlan hasura chargebee
+browserstack whatfix innovaccer postman rubrik databricks stripe mongodb
+cloudflare twilio gitlab elastic okta coinbase airbnb samsara purestorage
+nutanix confluent notion openai anthropic figma snowflake datadog pinterest
+reddit dropbox roblox lyft instacart discord scaleai cohere mistral perplexity
+glean harness zscaler netskope thoughtspot commvault tekion sprinklr clevertap
+moengage leadsquared darwinbox apna unacademy eightfold uniphore krutrim
+rocketlane signoz appsmith tooljet composio smallest
 """.split()
+SMART = ["Freshworks", "Visa", "ServiceNow", "BoschGroup", "Sandisk"]
+EXTRA = [
+    "amazon amazon",
+    "workday nvidia.wd5/NVIDIAExternalCareerSite",
+    "workday adobe.wd5/external_experienced",
+    "workday adobe.wd5/external_university",
+    "workday salesforce.wd12/External_Career_Site",
+]
 
 
-def check(pair):
-    source, company = pair
+def check(line):
     try:
-        jobs = fetch(source, company)
+        source, company = line.split()
+        count = sum(bool(re.search(PLACES, j["location"], re.I))
+                    for j in fetch(source, company))
     except Exception:
         return None
-    india = sum(bool(re.search(PLACES, j["location"], re.I)) for j in jobs)
-    if india:
-        print(f"Found {source} {company}: {india} India openings")
-        return f"{source} {company}"
+    if count:
+        print(f"Found {line}: {count}")
+        return line
 
 
-pairs = [(s, c) for c in CANDIDATES for s in ("greenhouse", "lever", "ashby")]
+candidates = [f"{s} {n}" for n in NAMES for s in ("greenhouse", "lever", "ashby")]
+candidates += [f"smartrecruiters {n}" for n in SMART] + EXTRA
+candidates = sorted(set(candidates + read_list("companies.txt")))
+
 with ThreadPoolExecutor(max_workers=10) as pool:
-    found = [line for line in pool.map(check, pairs) if line]
+    found = [x for x in pool.map(check, candidates) if x]
 
 if found:
-    old = [x for x in read_list("companies.txt") if "postman" not in x]
-    lines = sorted(set(old + found))
-    Path("companies.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"\nSaved {len(lines)} feeds to companies.txt")
+    Path("companies.txt").write_text("\n".join(found) + "\n", encoding="utf-8")
+    print(f"\nSaved {len(found)} feeds")
