@@ -19,18 +19,18 @@ h1,h2,h3{font-family:var(--head);font-weight:500;line-height:1.12;margin:0}h2{fo
 button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}:focus-visible{outline:2px solid var(--act);outline-offset:2px}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}@keyframes slip{from{opacity:0;transform:translateX(22px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes run{to{transform:translateX(-50%)}}@keyframes pop{from{transform:scale(0)}}
 /* top */
-.hero{background:radial-gradient(900px 620px at 76% 44%,#8a2343,#5d1329 52%,#430d1d);color:#fff;border-radius:0 0 44px 44px;overflow:hidden}.hero :focus-visible{outline-color:#fff}
+.hero{--gold:#efcf8f;background:radial-gradient(760px 620px at 75% 46%,#7d2a33,#4a1122 58%,#2a0913);color:#fff;overflow:hidden;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}.hero>.band{flex:1;display:flex;flex-direction:column}.hero :focus-visible{outline-color:#fff}
 .top{display:flex;align-items:center;gap:10px;padding-block:18px;font-size:15px}.top i{font-style:normal}.top b{font:500 25px var(--head);margin-right:auto}#date{margin-right:10px;color:#f3dfe4}
 .top>*{white-space:nowrap}.ghost{background:#ffffff1c;border:0;border-radius:99px;min-height:44px;padding:0 18px;color:#fff;transition:background .2s}.ghost:hover{background:#ffffff33}
-.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:8px 34px}.first>div{animation:rise .8s var(--ease)}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:8px 28px;flex:1}.first>div{animation:rise .8s var(--ease)}
 h1{font-size:clamp(46px,5.8vw,84px);line-height:1;letter-spacing:-.02em;font-weight:400;text-wrap:balance}#sum{font-size:18px;max-width:42ch;margin:16px 0 26px;color:#f3dfe4}
-.slides{background:#ffffff17;border-radius:24px;overflow:hidden}.track{display:flex;transition:transform .7s var(--ease)}
-.slide{flex:0 0 100%;text-align:left;background:none;border:0;padding:22px 26px 12px;color:#f3dfe4;font-size:15px}.slide b{display:block;font:500 clamp(22px,2vw,28px)/1.18 var(--head);color:#fff;margin:6px 0;text-wrap:balance}.slide:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.slide span{display:block}
-.slide:focus-visible{outline-offset:-6px;border-radius:24px}.turn{display:flex;align-items:center;gap:8px;padding:0 18px 16px 26px;font-size:14px;color:#f3dfe4}.turn span{margin-right:auto;font-variant-numeric:tabular-nums}.turn .ghost{width:44px;padding:0;font-size:19px}
-.world{position:relative}#globe{display:block;width:100%;max-width:560px;aspect-ratio:1;margin:auto;cursor:grab;touch-action:pan-y}#globe:active{cursor:grabbing}
-#spots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}#spots button{min-height:38px;padding:0 14px;font-size:14px}#spots span{margin-left:6px;opacity:.75;font-variant-numeric:tabular-nums}#spots [aria-pressed=true]{background:#fff;color:#561226}
-.strip{border-top:1px solid #ffffff1f;padding:15px 0;overflow:hidden;white-space:nowrap}.run{display:inline-flex;animation:run var(--time,60s) linear infinite}.strip:hover .run,.strip:focus-within .run,.still .run{animation-play-state:paused}
-.run button{background:none;border:0;color:#f3dfe4;font:400 21px var(--head);padding:4px 22px;border-radius:99px}.run button:hover{color:#fff;background:#ffffff1c}.run small{font:400 14px "Libre Franklin",sans-serif;opacity:.75;margin-left:6px}
+.slides{background:linear-gradient(135deg,#f8e9c8,#e9c987);color:#3a0d1a;box-shadow:0 18px 50px #1a040a66;border-radius:24px;overflow:hidden}.track{display:flex;transition:transform .7s var(--ease)}
+.slide{flex:0 0 100%;text-align:left;background:none;border:0;padding:22px 26px 12px;color:#5c2a33;font-size:15px}.slide b{display:block;font:500 clamp(22px,2vw,28px)/1.18 var(--head);color:#3a0d1a;margin:6px 0;text-wrap:balance}.slide:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}.slide span{display:block}
+.slides :focus-visible{outline-color:#3a0d1a}.slide:focus-visible{outline-offset:-6px;border-radius:24px}.turn{display:flex;align-items:center;gap:8px;padding:0 18px 16px 26px;font-size:14px;color:#5c2a33}.turn span{margin-right:auto;font-variant-numeric:tabular-nums}.turn .ghost{background:#4a1122;color:#f8e9c8;width:44px;padding:0;font-size:19px}
+.world{position:relative}#globe{display:block;width:100%;max-width:min(580px,66vh);aspect-ratio:1;margin:auto;cursor:grab;touch-action:pan-y}#globe:active{cursor:grabbing}
+#spots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}#spots button{min-height:38px;padding:0 14px;font-size:14px}#spots span{margin-left:6px;opacity:.75;font-variant-numeric:tabular-nums}#spots [aria-pressed=true]{background:var(--gold);color:#3a0d1a}
+.strip{border-top:1px solid #efcf8f40;padding:15px 0;overflow:hidden;white-space:nowrap}.run{display:inline-flex;animation:run var(--time,60s) linear infinite}.strip:hover .run,.strip:focus-within .run,.still .run{animation-play-state:paused}
+.run button{background:none;border:0;color:var(--gold);font:400 21px var(--head);padding:4px 22px;border-radius:99px}.run button:hover{color:#fff;background:#ffffff1c}.run small{font:400 14px "Libre Franklin",sans-serif;opacity:.75;margin-left:6px}
 /* the board */
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block:28px 14px}
 input[type=search],select{height:50px;border:1px solid var(--line);border-radius:99px;background:var(--card);padding:0 20px;font-size:16px;width:100%;transition:border-color .2s}input[type=search]:hover,select:hover{border-color:var(--act)}
@@ -69,7 +69,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--act)}
 @media(min-width:861px){#job .facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1180px){.board{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#panel{grid-column:1/-1}#panel summary{padding:2px 0}#panel summary::before{content:"+";display:inline-block;width:22px}#panel[open] summary::before{content:"−"}
 #groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:32px}}
-@media(max-width:860px){.hero{border-radius:0 0 32px 32px}.first{grid-template-columns:minmax(0,1fr);gap:20px}#globe{max-width:380px}#spots{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}#spots button{flex:none;min-height:44px}#date{display:none}.top .ghost{padding:0 14px}.top i{display:none}
+@media(max-width:860px){.first{grid-template-columns:minmax(0,1fr);gap:20px}#globe{max-width:380px}.first>div:first-child{padding-top:10px}#spots{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}#spots button{flex:none;min-height:44px}#date{display:none}.top .ghost{padding:0 14px}.top i{display:none}
 .board{display:block;padding-top:12px}#panel{margin-bottom:12px}.tools select{flex:1 1 150px}.learn{grid-template-columns:minmax(0,1fr)}.learn>div{padding:22px;border-radius:24px}
 #job{display:none;position:fixed;inset:0;z-index:5;max-height:none;border-radius:0;background:var(--bg);padding:14px 20px 40px}.open #job{display:block}.open{overflow:hidden}.back{display:inline-flex;margin-bottom:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.strip{overflow-x:auto}}
@@ -199,23 +199,23 @@ function start(data, wanted) {
     if (canvas.width !== Math.round(size * dpr)) canvas.width = canvas.height = Math.round(size * dpr);
     pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, size, size);
     const c = size / 2, R = size * .41, xy = v => [c + R * v[0], c - R * v[1]];
-    const glow = pen.createRadialGradient(c, c, R * .9, c, c, R * 1.2); glow.addColorStop(0, "#ffb9c94d"); glow.addColorStop(1, "#ffb9c900"); pen.fillStyle = glow; pen.fillRect(0, 0, size, size);
-    const ball = pen.createRadialGradient(c - R * .4, c - R * .5, R * .1, c, c, R); ball.addColorStop(0, "#8d2a48"); ball.addColorStop(1, "#3a0a18"); pen.fillStyle = ball; pen.beginPath(); pen.arc(c, c, R, 0, 7); pen.fill();
-    pen.fillStyle = "#f4c3ce"; const dot = Math.max(1.5, size / 250);
-    for (const g of ground) { const v = view(g); if (v[2] > 0) { pen.globalAlpha = .2 + .75 * v[2]; const [x, y] = xy(v); pen.fillRect(x - dot / 2, y - dot / 2, dot, dot); } }
+    const glow = pen.createRadialGradient(c, c, R * .9, c, c, R * 1.2); glow.addColorStop(0, "#f3cd8459"); glow.addColorStop(1, "#f3cd8400"); pen.fillStyle = glow; pen.fillRect(0, 0, size, size);
+    const ball = pen.createRadialGradient(c - R * .4, c - R * .5, R * .1, c, c, R); ball.addColorStop(0, "#fff0c9"); ball.addColorStop(.35, "#ecc678"); ball.addColorStop(.75, "#c08a3c"); ball.addColorStop(1, "#85551d"); pen.fillStyle = ball; pen.beginPath(); pen.arc(c, c, R, 0, 7); pen.fill();
+    pen.fillStyle = "#4f1020"; const dot = Math.max(1.8, size / 190);
+    for (const g of ground) { const v = view(g); if (v[2] > 0) { pen.globalAlpha = .3 + .65 * v[2]; const [x, y] = xy(v); pen.fillRect(x - dot / 2, y - dot / 2, dot, dot); } }
     const clear = v => v[2] > 0 || Math.hypot(v[0], v[1]) > 1;
-    pen.strokeStyle = "#ffe9c7"; pen.lineWidth = 1.3; pen.globalAlpha = .6;
+    pen.strokeStyle = "#8c1433"; pen.lineWidth = 1.5; pen.globalAlpha = .8;
     paths.forEach((path, k) => { const vs = path.map(view); pen.beginPath(); vs.forEach((v, i) => { const [x, y] = xy(v); i && clear(v) && clear(vs[i - 1]) ? pen.lineTo(x, y) : pen.moveTo(x, y); }); pen.stroke();
       const f = (time / 2600 + k * .37) % 1 * 40, v = vs[Math.floor(f)]; if (!still && clear(v)) { const [x, y] = xy(v); pen.save(); pen.globalAlpha = 1; pen.fillStyle = "#fff"; pen.beginPath(); pen.arc(x, y, 2.4, 0, 7); pen.fill(); pen.restore(); } });
     const taken = []; pen.textBaseline = "middle";
     const front = pins.filter(p => { const v = view(p.v); [p.x, p.y] = xy(v); p.z = v[2]; p.r = Math.min(13, 3 + Math.sqrt(p.n) * 1.5) * size / 520; return p.z > .08; });
     for (const p of front) { const lit = p === hover || p.name === chosenCountry();
-      pen.globalAlpha = .28; pen.fillStyle = "#ffe0ae"; pen.beginPath(); pen.arc(p.x, p.y, p.r + 4 + (still ? 0 : 2.5 * Math.sin(time / 500 + p.lon)), 0, 7); pen.fill();
-      pen.globalAlpha = 1; pen.fillStyle = lit ? "#fff" : "#ffd48f"; pen.beginPath(); pen.arc(p.x, p.y, p.r, 0, 7); pen.fill(); }
+      pen.globalAlpha = .3; pen.fillStyle = "#8c1433"; pen.beginPath(); pen.arc(p.x, p.y, p.r + 4 + (still ? 0 : 2.5 * Math.sin(time / 500 + p.lon)), 0, 7); pen.fill();
+      pen.globalAlpha = 1; pen.fillStyle = lit ? "#fff" : "#8c1433"; pen.strokeStyle = lit ? "#8c1433" : "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(p.x, p.y, p.r, 0, 7); pen.fill(); pen.stroke(); }
     for (const p of [...front].sort((a, b) => (b === hover) - (a === hover) || b.n - a.n)) {
       pen.font = `500 ${p === hover ? 15 : 13}px "Libre Franklin",sans-serif`; const text = `${p.name}  ${p.n}`, w = pen.measureText(text).width, x = p.x + p.r + 8 + w > size ? p.x - p.r - 8 - w : p.x + p.r + 8, y = p.y;
       if (p !== hover && (taken.length > 5 || p.z < .3 || taken.some(t => x < t[0] + t[2] + 6 && t[0] < x + w + 6 && Math.abs(y - t[1]) < 20))) continue;
-      taken.push([x, y, w]); pen.fillStyle = "#3a0a18b8"; pen.beginPath(); pen.roundRect(x - 7, y - 11, w + 14, 22, 11); pen.fill(); pen.fillStyle = "#fff"; pen.fillText(text, x, y + 1); }
+      taken.push([x, y, w]); pen.fillStyle = "#3a0a18e6"; pen.beginPath(); pen.roundRect(x - 7, y - 11, w + 14, 22, 11); pen.fill(); pen.fillStyle = "#fff"; pen.fillText(text, x, y + 1); }
   }
   function frame(time) {
     requestAnimationFrame(frame); const dt = Math.min(60, time - last); last = time;
@@ -236,7 +236,7 @@ function start(data, wanted) {
   function pick(i, value) { $("s" + i).value = value; limit = 30; show(); }
   function spots() {
     const had = [...$("spots").children].indexOf(document.activeElement);
-    $("spots").replaceChildren(...pins.slice(0, 6).map(p => { const b = el("button", "ghost", p.name, el("span", "", p.n)); b.setAttribute("aria-pressed", chosenCountry() === p.name); b.onclick = () => country(p.name); return b; }));
+    $("spots").replaceChildren(...pins.slice(0, 5).map(p => { const b = el("button", "ghost", p.name, el("span", "", p.n)); b.setAttribute("aria-pressed", chosenCountry() === p.name); b.onclick = () => country(p.name); return b; }));
     if (had >= 0) $("spots").children[had]?.focus({preventScroll: true});
   }
   const motion = () => { $("motion").replaceChildren(still ? "Play" : "Pause", el("i", "", " motion")); $("motion").setAttribute("aria-pressed", still); root.classList.toggle("still", still); };
