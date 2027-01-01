@@ -1,0 +1,30 @@
+name: Daily job finder
+
+on:
+    schedule:
+        - cron: "30 13 * * *" # 7 PM IST
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+jobs:
+    find:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.12"
+            - run: pip install -r requirements.txt
+            - run: python jobs.py
+              env:
+                  EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+                  EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+            - name: Save seen jobs
+              run: |
+                  git config user.name "github-actions"
+                  git config user.email "github-actions@github.com"
+                  git add seen.json
+                  git diff --cached --quiet || git commit -m "Update seen jobs"
+                  git push

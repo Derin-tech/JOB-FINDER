@@ -1,0 +1,10 @@
+Python
+JavaScript
+TypeScript
+React
+Next.js
+Node
+SQL
+Git
+LLM
+RAG
