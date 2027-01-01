@@ -113,3 +113,16 @@ def test_claude_draft_with_an_invented_skill_is_not_used(monkeypatch):
     fake_claude(monkeypatch, "Wrote a Kafka pipeline", [])
     out = resume.tailor(PROFILE, JOB, use_claude=True)
     assert out["method"] == "basic" and "Kafka" in out["warning"] and "Kafka" not in str(out["sections"])
+
+
+@pytest.mark.parametrize("education,year", [
+    ("Example College 2025 – Present\nB.Tech in Computer Science\nHigher Secondary Education\n", 2029),
+    ("Example College 2025 - Present\nB.Sc Computer Science", 2028),
+    ("Example University 2026 - Present\nM.Tech in AI", 2028),
+    ("B.Tech, Example College, 2025-29", 2029), ("B.Tech, Example College, 2024 - 2028", 2028),
+    ("B.Tech, Example College, 2025 - Present (expected 2029)", 2029),
+    ("B.Tech, Example College, Aug 2025 - May 2029\nExample School, Class 12, 2025", 2029), ("B.Tech, Example College", ""),
+])
+def test_graduation_year(education, year):
+    text = "Asha Rao\nExperience\nCollege club lead May 2026 – Present\nEducation\n" + education + "\nSkills\nPython"
+    assert resume.guess_details(text)["grad_year"] == year

@@ -40,6 +40,35 @@ def extract_text(filename, data):
     return text
 
 
+STUDY = re.compile(r"b\.?\s?tech|bachelor|\bb\.?(e|sc|ca)\b|master|\bm\.?(\s?tech|sc|ca)\b|ph\.?d|graduat|expected|universit|college|institute|degree", re.I)
+SCHOOL = re.compile(r"secondary|high school|\bschool\b(?! of)|class (x|10|12)|\b(10|12)th\b|hsc|sslc|cbse|icse", re.I)
+
+
+def graduation_year(lines, degree):
+    """The stated end year, or for "2025 - Present" the joining year plus the usual length of the course."""
+    start = next((i for i, x in enumerate(lines) if re.match(r"(education|academics?)\b", x, re.I) and HEADING.match(x)), None)
+    if start is not None:
+        end = next((i for i in range(start + 1, len(lines)) if HEADING.match(lines[i])), len(lines))
+        found = [x for x in lines[start + 1:end] if not SCHOOL.search(x)]
+    else:
+        found = [x for x in lines if STUDY.search(x) and not SCHOOL.search(x)]
+    joined, ends = [], []
+    for line in found:
+        ongoing = re.search(r"\b(20[1-3]\d)\s*(?:-|–|—|to|till|until)\s*(?:present|current|now|ongoing|date|pursuing)", line, re.I)
+        short = re.search(r"\b20([1-3]\d)\s*[-–—/]\s*([1-4]\d)\b(?!\d)", line)  # 2025-29
+        if ongoing:
+            joined.append(int(ongoing[1]))
+        elif short and int(short[2]) > int(short[1]):
+            ends.append(2000 + int(short[2]))
+        else:
+            ends += [int(y) for y in re.findall(r"\b20[1-4]\d\b", line)]
+    if joined and max(ends, default=0) <= max(joined):
+        course = "\n".join(found)
+        three = re.search(r"\bb\.?\s?(sc|ca|com|a)\b|bachelor of (science|arts|computer applications)", course, re.I)
+        return max(joined) + (2 if degree == "master" else 3 if three and degree == "bachelor" else 4)
+    return max(ends) if ends else ""
+
+
 def guess_details(text):
     """First guesses for the profile form. The user corrects them."""
     def first(pattern):
@@ -47,18 +76,13 @@ def guess_details(text):
         return m[0].strip().rstrip(".,)") if m else ""
     lines = [x.strip() for x in text.splitlines() if x.strip()]
     name = next((x for x in lines[:4] if re.fullmatch(r"[^\W\d_][^\d@|:/]{2,40}", x) and not HEADING.match(x)), "")
-    years = [int(y) for line in lines if re.search(r"b\.?\s?tech|bachelor|master|m\.?\s?tech|graduat|expected|university|college|institute|degree", line, re.I)
-             for y in re.findall(r"\b20[1-3]\d\b", line)]
-    if not years:
-        section = next((s for s in parse(text)["sections"] if re.match("education|academic", s["title"], re.I)), None)
-        years = [int(y) for l in (section or {"lines": []})["lines"] for y in re.findall(r"\b20[1-3]\d\b", l["text"])]
     degree = ("phd" if re.search(r"\bph\.?d\b", text, re.I) else
               "master" if re.search(r"\bm\.?\s?tech\b|\bmaster of\b|\bm\.?sc\b|\bmca\b", text, re.I) else "bachelor")
     return {"name": name.title() if name.isupper() else name, "email": first(r"[\w.+-]+@[\w-]+\.[\w.-]+"),
             "phone": first(r"(?<!\d)\+?\d[\d ()-]{8,15}\d(?!\d)"),
             "linkedin": first(r"(https?://)?(www\.)?linkedin\.com/in/[\w%-]+"),
             "github": first(r"(https?://)?(www\.)?github\.com/[\w-]+"),
-            "grad_year": max(years) if years else "", "degree": degree, "skills": match.skills_in(text)}
+            "grad_year": graduation_year(lines, degree), "degree": degree, "skills": match.skills_in(text)}
 
 
 # Some PDFs drop the bullet marks; lines that start like this are still bullet points.

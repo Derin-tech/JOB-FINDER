@@ -135,7 +135,7 @@ def upload():
     fresh = {k: v for k, v in resume.guess_details(text).items() if v}
     save("profile.json", {"name": "", "email": "", "phone": "", "linkedin": "", "github": "", "grad_year": "",
                           "degree": "bachelor", "skills": []} | old | fresh | {"resume": text})
-    flash("Resume read. Check the details below, then save.")
+    flash("Resume read. Check the details below, especially your graduation year, then save.")
     return redirect(url_for("profile_page"))
 
 
