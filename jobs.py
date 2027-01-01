@@ -50,7 +50,9 @@ def fetch(source, company):
 
 
 def is_match(job):
+    tech = r"\b(software|engineer|engineering|developer|sde|data|machine learning|ml|ai|frontend|front-end|backend|back-end|full[ -]?stack|devops|security|qa)\b"
     return bool(re.search(KEYWORD, job["title"], re.I)
+                and re.search(tech, job["title"], re.I)
                 and re.search(PLACES, job["location"], re.I))
 
 
