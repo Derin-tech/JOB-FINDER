@@ -59,9 +59,12 @@ To preview the email without sending it, run `python jobs.py` with no email vari
 
 ### The website
 
-The button at the top of the email opens a website with every job in full detail: a radar of how well each one fits, search, over 20 filters, light and dark mode, a few widgets, the
+The button at the top of the email opens a website with every job in full detail: an overview of how well each one fits, search, over 20 filters, light and dark mode, the
 whole posting, and Save / I applied / Hide. It works on a phone, with the laptop off. Switch it on once: **Settings → Pages → Build and
 deployment → Source: GitHub Actions**. Until then the email arrives without the button.
+
+It is rebuilt with every daily email, and by the **Update website** workflow after every code change. Run that one by hand to refresh the jobs
+without an email. The address stays the same, so after opening it once from the email you can bookmark it.
 
 The page is public but encrypted, and the key is only in the email's link, so do not forward the email. The key is made from
 `EMAIL_APP_PASSWORD`; changing that password changes the link. Saved and applied marks stay in that browser and are not shared with the app.

@@ -3,6 +3,7 @@ import json
 import os
 import re
 import smtplib
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from email.message import EmailMessage
@@ -346,7 +347,8 @@ def make_site(early, shown, working, profile, password):
         return None
 
 
-def main():
+def main(site_only=False):
+    """site_only refreshes the website: no email, and no job counts as seen."""
     profile = load_profile()
     early, tech, working, failed = collect(profile, print)
     seen = set(json.loads(SEEN_FILE.read_text() or "[]")) if SEEN_FILE.exists() else set()
@@ -358,7 +360,11 @@ def main():
     early, new = ([j for j in rows if j["link"] not in dead] for rows in (early, new))
     address = os.getenv("EMAIL_ADDRESS")
     password = os.getenv("EMAIL_APP_PASSWORD")
-    page = make_site(early, shown, working, profile, password)
+    page = make_site(early, [] if site_only else shown, working, profile, password)
+    if site_only:
+        if not page:
+            raise SystemExit("The website could not be made. Is GitHub Pages switched on?")
+        return
     body = report.email_page(shown, early, working, failed, bool(profile), page)
     full = report.full_page(early)
     try:
@@ -399,4 +405,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main("--site" in sys.argv)

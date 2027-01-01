@@ -1,0 +1,42 @@
+name: Update website
+
+# Rebuilds the website without sending an email: after every code change, and on demand.
+on:
+    push:
+        branches: [main]
+        paths: ["*.py", "*.txt", "templates/site.html", ".github/workflows/website.yml"]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    pages: write
+    id-token: write
+
+concurrency: website
+
+jobs:
+    site:
+        runs-on: ubuntu-latest
+        environment:
+            name: github-pages
+            url: ${{ steps.publish.outputs.page_url }}
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.12"
+            - run: pip install -r requirements.txt
+            - id: pages
+              uses: actions/configure-pages@v6
+            - run: python jobs.py --site
+              env:
+                  EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }} # makes the key, so the same link keeps working
+                  SITE_URL: ${{ steps.pages.outputs.base_url }}
+                  PROFILE_JSON: ${{ secrets.PROFILE_JSON }}
+                  ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+                  ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+            - uses: actions/upload-pages-artifact@v5
+              with:
+                  path: site
+            - id: publish
+              uses: actions/deploy-pages@v5

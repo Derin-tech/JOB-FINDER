@@ -10,6 +10,8 @@ permissions:
     pages: write
     id-token: write
 
+concurrency: website # one at a time with "Update website"
+
 jobs:
     find:
         runs-on: ubuntu-latest

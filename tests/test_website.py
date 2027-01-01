@@ -65,3 +65,15 @@ def test_filter_facts():
     assert away["visahelp"] and away["leads"] and away["season"] == "Summer 2027" and not away["novisa"]
     assert not facts("We do not provide visa sponsorship.")["visahelp"]
     assert facts("This is a part-time role.")["parttime"] and not facts("Requirements<br>2+ years of experience")["noexp"]
+
+
+def test_site_only_sends_nothing_and_marks_nothing(monkeypatch, tmp_path):
+    early = some_jobs()
+    monkeypatch.setattr(jobs, "ROOT", tmp_path), monkeypatch.setattr(jobs, "SEEN_FILE", tmp_path / "seen.json")
+    monkeypatch.setattr(jobs, "load_profile", lambda: ME), monkeypatch.setattr(jobs, "closed", lambda j: False)
+    monkeypatch.setattr(jobs, "collect", lambda *_: (early, [], 1, []))
+    monkeypatch.setattr(jobs.smtplib, "SMTP_SSL", lambda *_: pytest.fail("sent an email"))
+    monkeypatch.setenv("EMAIL_ADDRESS", "me@example.com"), monkeypatch.setenv("EMAIL_APP_PASSWORD", "secret"), monkeypatch.setenv("SITE_URL", "https://me.test")
+    jobs.main(site_only=True)
+    data = opened((tmp_path / "site" / "index.html").read_text(encoding="utf-8"), KEY)
+    assert len(data["jobs"]) == len(early) and not any(j["today"] for j in data["jobs"]) and not (tmp_path / "seen.json").exists()
