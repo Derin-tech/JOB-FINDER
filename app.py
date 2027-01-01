@@ -17,7 +17,7 @@ import webbrowser
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 from flask import Flask, Response, abort, flash, g, redirect, render_template, request, send_file, url_for
 
@@ -561,17 +561,40 @@ def serve():
     global started
     started = files()
     app.jinja_env.auto_reload = False
-    for name in app.jinja_env.list_templates(filter_func=lambda name: name != "list.html"):
+    for name in app.jinja_env.list_templates(filter_func=lambda name: name not in ("list.html", "site.html")):
         app.jinja_env.get_template(name)  # keep the pages that belong to this code
     app.run(host="127.0.0.1", port=5000)
 
 
+def address(argv):
+    """The page to open. The website starts the app with a jobradar: link, which any other site could imitate, so only a job's link and feed are taken from it."""
+    home = "http://127.0.0.1:5000"
+    raw = argv[argv.index("--open") + 1] if "--open" in argv[:-1] else ""
+    if not raw.startswith("jobradar:job?"):
+        return home
+    asked = {k: v[0] for k, v in parse_qs(raw.split("?", 1)[1]).items()}
+    if not re.match(r"https?://", asked.get("link", "")):
+        return home
+    return f"{home}/job?link={quote(asked['link'], safe='')}" + (f"&feed={quote(asked['feed'], safe='')}" if asked.get("feed") else "")
+
+
+def open_when_ready(page):
+    for _ in range(120):
+        if already_running():
+            return webbrowser.open(page)
+        time.sleep(0.5)
+
+
 def main():
     """Runs the app in a second process, and starts it again when its files were updated."""
+    page = address(sys.argv)
     if already_running():
+        if "--open" in sys.argv:
+            webbrowser.open(page)
+            return
         sys.exit("\nThe app is already running in another window. Close that black window first, then start it again.\n")
     if "--no-browser" not in sys.argv:
-        threading.Timer(2, webbrowser.open, ["http://127.0.0.1:5000"]).start()
+        threading.Thread(target=open_when_ready, args=[page], daemon=True).start()
     try:
         while (code := subprocess.call([sys.executable, str(jobs.ROOT / "app.py"), "--serve"])) == RESTART:
             print("The app was updated. Starting it again.")

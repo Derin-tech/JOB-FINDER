@@ -38,15 +38,17 @@ input[type=search],select{height:50px;border:1px solid var(--line);border-radius
 .goal{display:flex;align-items:center;gap:8px;font-size:15px}.goal button{width:44px;height:44px;border:0;border-radius:50%;background:var(--tint);font-size:18px}.goal button:hover{background:var(--line)}.goal b{font:500 24px var(--head)}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .tabs button{flex:none;background:none;border:0;border-radius:99px;min-height:44px;padding:0 15px;color:var(--soft);font-size:15px;transition:background .2s,color .2s}.tabs button:hover{background:var(--tint)}.tabs button[aria-pressed=true]{background:var(--act);color:var(--act-ink);font-weight:600}.tabs span{margin-left:6px;font-variant-numeric:tabular-nums;font-weight:400;opacity:.8}
-.board{display:grid;grid-template-columns:240px minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start;padding-block:18px 72px}
-#panel,#job{background:var(--card);border-radius:24px;box-shadow:var(--lift)}#panel{padding:18px 20px}
-#panel summary{font:500 22px var(--head);list-style:none;padding:2px 0 6px}#panel summary::-webkit-details-marker{display:none}
-fieldset{border:0;margin:0;padding:10px 0}legend{float:left;width:100%;font-weight:600;font-size:14px;padding:0 0 4px}legend+*{clear:both}
+.board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start;padding-block:18px 72px}
+#job{background:var(--card);border-radius:24px;box-shadow:var(--lift)}
+.filters{position:relative;display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}.drop{position:relative}.drop summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;font-weight:500;transition:box-shadow .2s}.drop summary::-webkit-details-marker{display:none}
+.drop summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}.drop[open] summary::after{transform:translateY(2px) rotate(225deg)}.drop summary:hover,.drop[open] summary{box-shadow:inset 0 0 0 1.5px var(--act)}.drop summary b{background:var(--act);color:var(--act-ink);border-radius:99px;min-width:22px;height:22px;display:grid;place-content:center;font-size:13px;font-weight:600}
+.menu{position:absolute;z-index:3;top:calc(100% + 8px);left:0;width:290px;background:var(--card);border-radius:20px;box-shadow:inset 0 0 0 1px var(--line),var(--lift);padding:12px 20px;animation:rise .25s var(--ease)}.menu.wide{width:520px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;padding:18px 20px 8px;left:auto;right:0}
+#chosen{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}#chosen button{border:0;border-radius:99px;background:var(--tint);color:var(--act);min-height:40px;padding:0 15px;font-size:14px;font-weight:500}#chosen button:hover{background:var(--line)}#chosen #clear{background:none;text-decoration:underline;text-underline-offset:3px}
 .opt{display:flex;align-items:center;gap:9px;min-height:36px;margin-inline:-10px;padding-inline:10px;border-radius:12px;font-size:15px;cursor:pointer;transition:background .15s}.opt:hover{background:var(--tint)}.opt span{margin-left:auto;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}.opt.none{color:var(--soft)}
 input[type=checkbox]{appearance:none;width:20px;height:20px;margin:0;flex:none;border:1.5px solid var(--soft);border-radius:7px;display:grid;place-content:center;transition:background .15s}input[type=checkbox]:checked{background:var(--act);border-color:var(--act)}input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--act-ink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--act)}
-.pickers label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}.pickers select{display:block;margin-top:5px;height:44px;padding:0 14px;font-size:15px;font-weight:400}
-.found{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-inline:6px}.found p{margin:0;font:500 22px var(--head)}#clear{background:var(--tint);border:0;border-radius:99px;color:var(--act);min-height:40px;padding:0 16px;font-size:15px}
+.menu label:not(.opt){display:block;font-size:14px;font-weight:600;margin-bottom:12px}.menu select{display:block;margin-top:5px;height:44px;padding:0 14px;font-size:15px;font-weight:400}
+.found{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-inline:6px}.found p{margin:0;font:500 22px var(--head)}#others{margin:26px 0 12px 6px;font-size:22px}#extra{display:grid;gap:10px}
 #list{display:grid;gap:10px}.row{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:20px;padding:17px 20px;box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s var(--ease),box-shadow .25s}.row:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--line),var(--lift)}.row[aria-current=true]{box-shadow:inset 0 0 0 2px var(--act)}
 .fresh .row{animation:rise .5s var(--ease) backwards}
 .row b{display:block;font:500 20px/1.22 var(--head);overflow-wrap:anywhere}.row small{display:block;font-size:14px;color:var(--soft);margin-top:4px}
@@ -57,7 +59,8 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--act)}
 #job h2{font-size:clamp(30px,2.9vw,42px);margin:14px 0 10px;font-weight:400;letter-spacing:-.01em}#job h3{font-size:22px;margin:30px 0 8px}#job p{margin:6px 0}#job ul{margin:0;padding-left:20px}#job li{margin:6px 0}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}.facts div{background:var(--tint);border-radius:16px;padding:12px 16px}.facts dt{font-size:14px;color:var(--soft)}.facts dd{margin:0;font-weight:500}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.sk ul{list-style:none;padding:0!important}.sk b{font-size:14px;font-weight:600}
-.text{white-space:pre-line;max-width:68ch;color:var(--soft)}.back{display:none}.hint{font-size:14px;color:var(--soft)}
+.text{white-space:pre-line;max-width:68ch;color:var(--soft)}.text.short{max-height:190px;overflow:hidden;mask-image:linear-gradient(#000 45%,#0000)}#whole{margin-top:12px}
+dialog{border:0;border-radius:28px;padding:32px;width:min(520px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 30px 90px #0007}dialog[open]{animation:rise .35s var(--ease)}dialog::backdrop{background:#1d0710b3}dialog h2{margin-bottom:10px}dialog p{margin:8px 0}.small{font-size:15px;color:var(--soft)}.back{display:none}.hint{font-size:14px;color:var(--soft)}
 .learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.learn>div{background:var(--card);border-radius:28px;box-shadow:var(--lift);padding:32px}.learn .one{grid-column:1/-1}
 #matrix{display:grid;font-size:15px;line-height:1.3;margin-top:22px;min-width:560px}#matrix>*{padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}.scroll{overflow-x:auto}
 #matrix .col{background:none;border-width:0 0 1px;text-align:left;color:var(--soft)}#matrix .col b{display:block;font:400 34px/1 var(--head);color:var(--ink);margin-bottom:5px}#matrix .col:hover{color:var(--act)}
@@ -67,10 +70,8 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--act)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}footer{padding-block:32px;font-size:14px;color:var(--soft)}footer p{max-width:100ch;margin:6px 0}
 #lock{min-height:100vh;display:grid;place-content:center;padding:24px;background:radial-gradient(900px 620px at 50% 40%,#8a2343,#5d1329 52%,#430d1d);color:#fff}#lock p{max-width:42ch;font-size:18px}
 @media(min-width:861px){#job .facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:1180px){.board{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#panel{grid-column:1/-1}#panel summary{padding:2px 0}#panel summary::before{content:"+";display:inline-block;width:22px}#panel[open] summary::before{content:"−"}
-#groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:32px}}
 @media(max-width:860px){.first{grid-template-columns:minmax(0,1fr);gap:20px}#globe{max-width:380px}.first>div:first-child{padding-top:10px}#spots{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}#spots button{flex:none;min-height:44px}#date{display:none}.top .ghost{padding:0 14px}.top i{display:none}
-.board{display:block;padding-top:12px}#panel{margin-bottom:12px}.tools select{flex:1 1 150px}.learn{grid-template-columns:minmax(0,1fr)}.learn>div{padding:22px;border-radius:24px}
+.board{display:block;padding-top:12px}.drop{position:static}.menu,.menu.wide{left:0;right:0;width:auto;top:calc(100% + 8px)}.menu.wide{grid-template-columns:minmax(0,1fr)}.tools select{flex:1 1 150px}.learn{grid-template-columns:minmax(0,1fr)}.learn>div{padding:22px;border-radius:24px}
 #job{display:none;position:fixed;inset:0;z-index:5;max-height:none;border-radius:0;background:var(--bg);padding:14px 20px 40px}.open #job{display:block}.open{overflow:hidden}.back{display:inline-flex;margin-bottom:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.strip{overflow-x:auto}}
 </style></head><body>
@@ -85,15 +86,19 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--act)}
 <select id="sort" aria-label="Sort by"><option value="">Best match first</option><option value="score">Most skills matched</option><option value="pay">Pay stated first</option><option value="new">New ones first</option><option value="az">Company A to Z</option></select>
 <div class="goal" role="group" aria-label="Weekly goal"><span id="goal-text"></span><button id="less" aria-label="Lower the weekly goal">−</button><button id="plus" aria-label="Raise the weekly goal">+</button></div></div>
 <div class="tabs" id="tabs" role="group" aria-label="Show"></div>
-<div class="board" id="board"><details id="panel"><summary>Filters</summary><div id="groups"></div></details>
-<div><div class="found"><p id="n" role="status"></p><button id="clear" hidden></button></div><div id="list"></div><button class="btn" id="more">Show more</button></div>
+<div class="filters" id="groups" role="group" aria-label="Filters"></div><div id="chosen" role="group" aria-label="Chosen filters" hidden></div>
+<div class="board" id="board"><div><div class="found"><p id="n" role="status"></p></div><div id="list"></div><button class="btn" id="more">Show more</button><h2 id="others" hidden>Other good matches</h2><div id="extra"></div></div>
 <article id="job" tabindex="-1" aria-label="Job details"></article></div></main>
 <section class="band"><div class="learn"><div class="one"><h2>How you match, by kind of work</h2><div class="scroll"><div id="matrix" role="group" aria-label="Jobs by kind of work and match"></div></div></div>
 <div id="skills"><h2>What these jobs ask for</h2></div><div id="unlocks"><h2>One skill away</h2></div>
 <div class="one"><h2>Other places to look</h2><p>These sites cannot be read automatically, so search them yourself.</p><div class="links" id="links"></div></div></div></section>
 <footer class="band">Matching and filters read words in the posting and can be wrong, so read the posting before you apply. "Office" means the posting does not mention remote or hybrid work. Saved jobs, filters and your weekly goal are remembered in this browser only.
-Tailoring a resume and filling in forms happen in the app on your laptop (start.bat), where your resume stays. <span id="feeds"></span>
+Tailoring a resume and filling in forms happen in the app on your laptop, where your resume stays. <span id="feeds"></span>
 <p>This page is encrypted. Your email link is the key, so do not forward it.</p></footer></div>
+<dialog id="tailor" aria-labelledby="tailor-title"><h2 id="tailor-title">Tailor my resume</h2><p>Your resume stays on your laptop, so this opens the Job Finder app there, at this job.</p>
+<div id="windows"><div class="acts"><a class="btn main" id="launch">Open the app</a></div><p class="small">If your browser asks, choose <b>Open</b>. The app takes a few seconds to start.</p>
+<p class="small"><b>First time, or nothing happens?</b> Double-click <b>start.bat</b> in your JOB-FINDER folder once. After that, this button starts the app for you. If the app is already open, <a id="running" target="_blank" rel="noopener">go to this job in it</a>.</p></div>
+<p id="elsewhere"><b>Open this page on your Windows laptop to use it.</b> You can press Save on this job now, but saved jobs stay in this browser, so note the job's name.</p><form method="dialog"><button class="btn">Close</button></form></dialog>
 <script type="text/plain" id="box">__BOX__</script>
 <script>
 {
@@ -137,14 +142,14 @@ async function begin() {
 function start(data, wanted) {
   const {jobs, labels, tiers} = data, byId = new Map(jobs.map(j => [j.id, j]));
   const marks = store.read("radar-marks", {}), dates = store.read("radar-dates", {});
-  let tab = "", current = null, limit = 30;
+  let tab = "", current = null, limit = 10;
   const count = s => jobs.filter(j => j.status === s).length;
 
   // First screen
   const fit = count("eligible"), near = count("almost"), fresh = jobs.filter(j => j.today).length;
   $("date").textContent = data.date;
   $("title").textContent = !data.profile ? plural(jobs.length, "open job") : fit ? plural(fit, "job") + (fit === 1 ? " fits you" : " fit you") : near ? plural(near, "job") + " almost " + (near === 1 ? "fits" : "fit") + " you" : "No close matches today";
-  $("sum").textContent = (data.profile && fit ? `${near} more ${near === 1 ? "is" : "are"} almost there. ` : "") + `${jobs.length} open early-career jobs in all` + (fresh ? `, ${fresh} of them in today's email.` : ".") + (data.profile ? "" : " Add your profile to see which ones fit you.");
+  $("sum").textContent = (data.profile && fit && near ? `${near} more ${near === 1 ? "is" : "are"} almost there. ` : "") + `${jobs.length} open early-career jobs in all` + (fresh ? `, ${fresh} of them in today's email.` : ".") + (data.profile ? "" : " Add your profile to see which ones fit you.");
   const best = jobs.find(j => j.today && j.status === "eligible") || jobs.find(j => j.status === "eligible");
   $("feeds").textContent = `${data.feeds} job feeds checked.`;
 
@@ -152,7 +157,7 @@ function start(data, wanted) {
   const dots = new Map(), cols = ["eligible", "almost", "stretch", "check", "blocked"].filter(count), kinds = [...new Set(jobs.map(j => j.category))].sort();
   $("matrix").style.gridTemplateColumns = `minmax(0,1.25fr) repeat(${cols.length},minmax(0,1fr))`;
   $("matrix").style.setProperty("--size", jobs.length > 400 ? "6px" : jobs.length > 120 ? "9px" : "14px");
-  $("matrix").append(el("span", "", ""), ...cols.map(s => { const b = el("button", "col", el("b", "", count(s)), labels[s]); b.onclick = () => { tab = s; limit = 30; show(); toBoard(); }; return b; }));
+  $("matrix").append(el("span", "", ""), ...cols.map(s => { const b = el("button", "col", el("b", "", count(s)), labels[s]); b.onclick = () => { tab = s; refine(); toBoard(); }; return b; }));
   for (const k of kinds) $("matrix").append(el("span", "", k), ...cols.map(s => el("div", "cell", ...jobs.filter(j => j.category === k && j.status === s).map(j => {
     const i = el("i", s); i.title = `${j.title}, ${j.employer}`; i.onclick = () => open(j, true); dots.set(j, i); return i; }))));
 
@@ -190,7 +195,7 @@ function start(data, wanted) {
     for (let i = 0; i < n; i++, bit++) if (LAND[bit >> 3] >> (bit & 7) & 1) ground.push(at3(lat, -180 + 360 * i / n)); }
   const canvas = $("globe"), pen = canvas.getContext("2d"), homeAt = data.places[data.home];
   const pins = Object.entries(data.places).map(([name, [lat, lon]]) => ({name, lat, lon, v: at3(lat, lon), n: jobs.filter(j => j.countries.includes(name)).length})).filter(p => p.n).sort((a, b) => b.n - a.n);
-  const mix = (a, b, t) => { const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), s = Math.sin(d) || 1, lift = 1 + .32 * Math.sin(Math.PI * t) * Math.min(1, d); return [0, 1, 2].map(i => lift * (Math.sin((1 - t) * d) * a[i] + Math.sin(t * d) * b[i]) / s); };
+  const mix = (a, b, t) => { const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), s = Math.sin(d) || 1, lift = 1 + .16 * Math.sin(Math.PI * t) * Math.min(1, d); return [0, 1, 2].map(i => lift * (Math.sin((1 - t) * d) * a[i] + Math.sin(t * d) * b[i]) / s); };
   const paths = homeAt ? pins.filter(p => p.name !== data.home).slice(0, 12).map(p => Array.from({length: 41}, (_, i) => mix(at3(...homeAt), p.v, i / 40))) : [];
   let turn = ((homeAt || [0, 20])[1] - 25) * Math.PI / 180, tilt = .38, aim = null, hold = null, hover = null, wake = 0, seen = true, last = 0, size = 0;
   function view([x, y, z]) { const a = x * Math.cos(turn) - z * Math.sin(turn), b = z * Math.cos(turn) + x * Math.sin(turn); return [a, Math.cos(tilt) * y - Math.sin(tilt) * b, Math.sin(tilt) * y + Math.cos(tilt) * b]; }
@@ -200,18 +205,18 @@ function start(data, wanted) {
     pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.clearRect(0, 0, size, size);
     const c = size / 2, R = size * .41, xy = v => [c + R * v[0], c - R * v[1]];
     const glow = pen.createRadialGradient(c, c, R * .9, c, c, R * 1.2); glow.addColorStop(0, "#f3cd8459"); glow.addColorStop(1, "#f3cd8400"); pen.fillStyle = glow; pen.fillRect(0, 0, size, size);
-    const ball = pen.createRadialGradient(c - R * .4, c - R * .5, R * .1, c, c, R); ball.addColorStop(0, "#fff0c9"); ball.addColorStop(.35, "#ecc678"); ball.addColorStop(.75, "#c08a3c"); ball.addColorStop(1, "#85551d"); pen.fillStyle = ball; pen.beginPath(); pen.arc(c, c, R, 0, 7); pen.fill();
-    pen.fillStyle = "#4f1020"; const dot = Math.max(1.8, size / 190);
-    for (const g of ground) { const v = view(g); if (v[2] > 0) { pen.globalAlpha = .3 + .65 * v[2]; const [x, y] = xy(v); pen.fillRect(x - dot / 2, y - dot / 2, dot, dot); } }
+    const ball = pen.createRadialGradient(c - R * .4, c - R * .5, R * .1, c, c, R); ball.addColorStop(0, "#99304d"); ball.addColorStop(.55, "#5f1429"); ball.addColorStop(1, "#2b0712"); pen.fillStyle = ball; pen.beginPath(); pen.arc(c, c, R, 0, 7); pen.fill();
+    pen.strokeStyle = "#efcf8f"; pen.globalAlpha = .55; pen.lineWidth = 1.2; pen.stroke(); pen.fillStyle = "#e9c987"; const dot = Math.max(1.6, size / 225);
+    for (const g of ground) { const v = view(g); if (v[2] > 0) { pen.globalAlpha = .22 + .68 * v[2]; const [x, y] = xy(v); pen.fillRect(x - dot / 2, y - dot / 2, dot, dot); } }
     const clear = v => v[2] > 0 || Math.hypot(v[0], v[1]) > 1;
-    pen.strokeStyle = "#8c1433"; pen.lineWidth = 1.5; pen.globalAlpha = .8;
+    pen.strokeStyle = "#ffe3ab"; pen.lineWidth = 1.2; pen.globalAlpha = .6;
     paths.forEach((path, k) => { const vs = path.map(view); pen.beginPath(); vs.forEach((v, i) => { const [x, y] = xy(v); i && clear(v) && clear(vs[i - 1]) ? pen.lineTo(x, y) : pen.moveTo(x, y); }); pen.stroke();
       const f = (time / 2600 + k * .37) % 1 * 40, v = vs[Math.floor(f)]; if (!still && clear(v)) { const [x, y] = xy(v); pen.save(); pen.globalAlpha = 1; pen.fillStyle = "#fff"; pen.beginPath(); pen.arc(x, y, 2.4, 0, 7); pen.fill(); pen.restore(); } });
     const taken = []; pen.textBaseline = "middle";
-    const front = pins.filter(p => { const v = view(p.v); [p.x, p.y] = xy(v); p.z = v[2]; p.r = Math.min(13, 3 + Math.sqrt(p.n) * 1.5) * size / 520; return p.z > .08; });
+    const front = pins.filter(p => { const v = view(p.v); [p.x, p.y] = xy(v); p.z = v[2]; p.r = Math.min(14, 2.2 + Math.sqrt(p.n) * 1.3) * size / 520; return p.z > .08; });
     for (const p of front) { const lit = p === hover || p.name === chosenCountry();
-      pen.globalAlpha = .3; pen.fillStyle = "#8c1433"; pen.beginPath(); pen.arc(p.x, p.y, p.r + 4 + (still ? 0 : 2.5 * Math.sin(time / 500 + p.lon)), 0, 7); pen.fill();
-      pen.globalAlpha = 1; pen.fillStyle = lit ? "#fff" : "#8c1433"; pen.strokeStyle = lit ? "#8c1433" : "#fff"; pen.lineWidth = 2; pen.beginPath(); pen.arc(p.x, p.y, p.r, 0, 7); pen.fill(); pen.stroke(); }
+      pen.globalAlpha = .28; pen.fillStyle = "#ffd48f"; pen.beginPath(); pen.arc(p.x, p.y, p.r + 2 + p.r * .3 + (still ? 0 : 1.5 * Math.sin(time / 500 + p.lon)), 0, 7); pen.fill();
+      pen.globalAlpha = 1; pen.fillStyle = lit ? "#fff" : "#ffcf7d"; pen.strokeStyle = "#3a0a18"; pen.lineWidth = 1.5; pen.beginPath(); pen.arc(p.x, p.y, p.r, 0, 7); pen.fill(); pen.stroke(); }
     for (const p of [...front].sort((a, b) => (b === hover) - (a === hover) || b.n - a.n)) {
       pen.font = `500 ${p === hover ? 15 : 13}px "Libre Franklin",sans-serif`; const text = `${p.name}  ${p.n}`, w = pen.measureText(text).width, x = p.x + p.r + 8 + w > size ? p.x - p.r - 8 - w : p.x + p.r + 8, y = p.y;
       if (p !== hover && (taken.length > 5 || p.z < .3 || taken.some(t => x < t[0] + t[2] + 6 && t[0] < x + w + 6 && Math.abs(y - t[1]) < 20))) continue;
@@ -233,7 +238,7 @@ function start(data, wanted) {
   canvas.onpointercancel = () => hold = null; canvas.onpointerleave = () => hover = null;
   const chosenCountry = () => $("s2")?.value || "";
   function country(name, jump) { const same = chosenCountry() === name; pick(2, same ? "" : name); const p = pins.find(p => p.name === name); if (p && !same) { aim = [p.lon * Math.PI / 180, Math.max(-.6, Math.min(.9, p.lat * Math.PI / 180))]; wake = performance.now() + 6000; } if (jump && !same) toBoard(); }
-  function pick(i, value) { $("s" + i).value = value; limit = 30; show(); }
+  function pick(i, value) { $("s" + i).value = value; refine(); }
   function spots() {
     const had = [...$("spots").children].indexOf(document.activeElement);
     $("spots").replaceChildren(...pins.slice(0, 5).map(p => { const b = el("button", "ghost", p.name, el("span", "", p.n)); b.setAttribute("aria-pressed", chosenCountry() === p.name); b.onclick = () => country(p.name); return b; }));
@@ -253,16 +258,18 @@ function start(data, wanted) {
   const values = f => [...new Set(jobs.flatMap(f))].filter(Boolean).sort();
   const SELECTS = [["Kind of work", j => [j.category]], ["Skill", j => j.skills], ["Country", j => j.countries], ["Company", j => [j.employer]], ["Company type", j => [clean(tiers[j.tier])]], ["Starts", j => [j.season]]];
   const kept = store.read("radar-filters", {}), on = new Set(CHIPS.map(c => c[0]).filter(c => kept.on?.includes(c)));
-  const pickers = el("fieldset", "pickers", el("legend", "", "Details")), counters = new Map();
-  for (const group of new Set(CHIPS.map(c => c[1]))) $("groups").append(el("fieldset", "", el("legend", "", group), ...CHIPS.filter(c => c[1] === group).map(c => {
-    const box = el("input"), n = el("span"), row = el("label", "opt", box, c[0], n); box.type = "checkbox"; box.checked = on.has(c[0]); box.onchange = () => { box.checked ? on.add(c[0]) : on.delete(c[0]); }; counters.set(c, {box, n, row}); return row; })));
-  $("groups").append(pickers);
+  const counters = new Map(), drops = [];
+  function drop(name, used, cls, ...kids) {  // one dropdown; opening it closes the others
+    const n = el("b"), d = el("details", "drop", el("summary", "", name, n), el("div", "menu " + cls, ...kids)); drops.push([d, n, used]); $("groups").append(d);
+    d.ontoggle = () => { if (d.open) drops.forEach(([x]) => { if (x !== d) x.open = false; }); }; return d.lastChild; }
+  for (const group of new Set(CHIPS.map(c => c[1]))) drop(group, () => CHIPS.filter(c => c[1] === group && on.has(c[0])).length, "", ...CHIPS.filter(c => c[1] === group).map(c => {
+    const box = el("input"), n = el("span"), row = el("label", "opt", box, c[0], n); box.type = "checkbox"; box.checked = on.has(c[0]); box.onchange = () => { box.checked ? on.add(c[0]) : on.delete(c[0]); }; counters.set(c, {box, n, row}); return row; }));
+  const pickers = drop("More", () => picks().filter(Boolean).length + !!+least.value, "wide");
+  addEventListener("click", e => drops.forEach(([d]) => { if (!d.contains(e.target)) d.open = false; }));
   SELECTS.forEach(([name, f], i) => { const s = el("select"); s.id = "s" + i; s.add(new Option("Any", "")); values(f).forEach(v => s.add(new Option(v, v))); s.value = kept.picks?.[i] || ""; if (s.selectedIndex < 0) s.value = ""; pickers.append(el("label", "", name, s)); });
   const least = el("input"); least.type = "range"; least.id = "least"; least.max = 100; least.step = 10; least.value = kept.least || 0;
   const leastName = el("span"); pickers.append(el("label", "", leastName, least));
   $("sort").value = kept.sort || ""; if ($("sort").selectedIndex < 0) $("sort").value = "";
-  $("panel").open = innerWidth > 1180; $("panel").firstElementChild.onclick = e => { if (innerWidth > 1180) e.preventDefault(); };
-  matchMedia("(min-width:1181px)").addEventListener("change", e => $("panel").open = e.matches);
   const TABS = [["", "All", j => marks[j.id] !== "Hidden"], ...(fresh ? [["today", "In today's email", j => j.today && marks[j.id] !== "Hidden"]] : []),
     ...Object.keys(labels).filter(count).map(s => [s, labels[s], j => j.status === s && marks[j.id] !== "Hidden"]), ...["Saved", "Applied", "Hidden"].map(m => [m, m, j => marks[j.id] === m])];
   const picks = () => SELECTS.map((_, i) => $("s" + i).value);
@@ -280,18 +287,24 @@ function start(data, wanted) {
   }
   let before = "";
   function show() {
-    buttons($("tabs"), TABS.map(([id, name, test]) => [name, jobs.filter(test).length, tab === id, () => { tab = id; limit = 30; show(); }]));
+    buttons($("tabs"), TABS.map(([id, name, test]) => [name, jobs.filter(test).length, tab === id, () => { tab = id; refine(); }]));
 for (const [c, {box, n, row}] of counters) { const found = matches(c).filter(c[2]).length; n.textContent = found; box.checked = on.has(c[0]); row.classList.toggle("none", !found); }
     leastName.textContent = +least.value ? `At least ${least.value}% of the skills` : "Any skill match";
     const rows = matches(); if ($("sort").value) rows.sort(SORTS[$("sort").value]);
     const now = rows.slice(0, limit).map(j => j.id).join(), again = now !== before; before = now;
     const used = on.size + picks().filter(Boolean).length + !!+least.value + !!$("q").value.trim();
     $("n").textContent = rows.length ? plural(rows.length, "job") : "No jobs fit all of that. Take a filter off.";
-    $("clear").hidden = !used; $("clear").textContent = used === 1 ? "Clear 1 filter" : `Clear ${used} filters`;
+const chip = (text, off) => { const b = el("button", "", text + "  ×"); b.setAttribute("aria-label", "Remove " + text); b.onclick = () => { off(); refine(); }; return b; }, clear = el("button", "", "Clear all"); clear.id = "clear"; clear.onclick = clearAll;
+    $("chosen").hidden = !used; $("chosen").replaceChildren(...[...on].map(name => chip(name, () => on.delete(name))), ...picks().flatMap((v, i) => v ? [chip(v, () => $("s" + i).value = "")] : []),
+      ...(+least.value ? [chip(`${least.value}% of the skills`, () => least.value = 0)] : []), ...($("q").value.trim() ? [chip(`“${$("q").value.trim()}”`, () => $("q").value = "")] : []), clear);
+    for (const [, n, count] of drops) { n.textContent = count(); n.hidden = !count(); }
     const kept = new Set(rows); dots.forEach((g, j) => g.classList.toggle("off", !kept.has(j)));
-    $("list").replaceChildren(...rows.slice(0, limit).map(j => {
+    const line = j => {
       const b = el("button", "row", el("b", "", j.title), el("small", "", [j.employer, j.location].filter(Boolean).join(", ")), el("div", "tags", el("span", j.status, labels[j.status]), el("span", "", j.place), el("span", "", j.level === "entry" ? "Fresher" : "Internship"), j.pay && el("span", "", j.pay), marks[j.id] && el("span", "", marks[j.id])));
-      b.dataset.id = j.id; b.setAttribute("aria-current", j === current); b.onclick = () => open(j, true); return b; }));
+      b.dataset.id = j.id; b.setAttribute("aria-current", j === current); b.onclick = () => open(j, true); return b; };
+    $("list").replaceChildren(...rows.slice(0, limit).map(line));
+    const more = rows.length < 5 ? jobs.filter(j => !rows.includes(j) && !["Hidden", "Applied"].includes(marks[j.id]) && ["eligible", "almost"].includes(j.status)).slice(0, 5 - rows.length) : [];
+    $("others").hidden = !more.length; $("extra").replaceChildren(...more.map(line));
     if (again) { $("list").classList.remove("fresh"); void $("list").offsetWidth; $("list").classList.add("fresh"); [...$("list").children].slice(0, 12).forEach((b, i) => b.style.animationDelay = i * 35 + "ms"); [...$("list").children].slice(12).forEach(b => b.style.animation = "none"); }
     else $("list").classList.remove("fresh");
     $("more").hidden = rows.length <= limit;
@@ -299,9 +312,10 @@ for (const [c, {box, n, row}] of counters) { const found = matches(c).filter(c[2
     store.set("radar-filters", JSON.stringify({on: [...on], picks: picks(), least: least.value, sort: $("sort").value}));
     return rows;
   }
-  $("q").oninput = $("sort").oninput = $("groups").onchange = least.oninput = () => { limit = 30; show(); };
-  $("more").onclick = () => { limit += 30; show(); };
-  $("clear").onclick = () => { on.clear(); SELECTS.forEach((_, i) => $("s" + i).value = ""); least.value = 0; $("q").value = ""; show(); $("q").focus({preventScroll: true}); };
+  $("q").oninput = $("sort").oninput = $("groups").onchange = least.oninput = () => { refine(); };
+  $("more").onclick = () => { limit += 10; show(); };
+  function clearAll() { on.clear(); SELECTS.forEach((_, i) => $("s" + i).value = ""); least.value = 0; $("q").value = ""; refine(); $("q").focus({preventScroll: true}); }
+  function refine() { limit = 10; const rows = show(); if (rows.length && !rows.includes(current)) open(rows[0]); }  // the details follow the filters
 
   // One job
   const list = (title, items, cls) => items.length ? [el("h3", "", title), el("ul", "", ...items.map(t => t.nodeType ? t : el("li", cls, t)))] : [];
@@ -309,23 +323,26 @@ for (const [c, {box, n, row}] of counters) { const found = matches(c).filter(c[2
   function mark(j, name) {
     if (marks[j.id] === name) delete marks[j.id]; else marks[j.id] = name;
     if (marks[j.id] === "Applied") dates[j.id] = day(new Date()); else delete dates[j.id];
-    store.set("radar-marks", JSON.stringify(marks)); store.set("radar-dates", JSON.stringify(dates)); goal(); show(); open(j);
+    store.set("radar-marks", JSON.stringify(marks)); store.set("radar-dates", JSON.stringify(dates)); goal(); show(); if (marks[j.id] === "Hidden" && root.classList.contains("open")) shut(); else open(j);
   }
   function open(j, byHand) {
     const moved = j !== current; current = j;
     const back = el("button", "btn back", "← Back to jobs"); back.onclick = shut;
     const acts = [["Saved", "Save"], ["Applied", "I applied"], ["Hidden", "Hide"]].map(([name, text]) => { const b = el("button", "btn", marks[j.id] === name ? name + " ✓" : text); b.setAttribute("aria-pressed", marks[j.id] === name); b.onclick = () => mark(j, name); return b; });
+    const tailor = el("button", "btn", "Tailor my resume"); tailor.onclick = () => { const here = /Windows/.test(navigator.userAgent); $("windows").hidden = !here; $("elsewhere").hidden = here;
+      $("launch").href = "jobradar:job?" + j.app.split("?")[1]; $("running").href = j.app; $("tailor").showModal(); };
+    const text = el("div", "text", j.text || "The feed has no description. Open the posting to read it."), whole = el("button", "btn", "Read the full posting"); whole.id = "whole";
+    if (j.text.length > 500) { text.classList.add("short"); whole.onclick = () => whole.textContent = text.classList.toggle("short") ? "Read the full posting" : "Show less"; } else whole.hidden = true;
     const column = (title, items, cls) => items.length > 0 && el("div", "", el("b", cls, title), el("ul", "", ...items.map(s => el("li", "", s))));
     const skills = el("div", "sk", column("You have", j.have, "eligible"), column("To learn", j.missing, "almost"));
     $("job").replaceChildren(...[back, el("div", "", el("span", "st " + j.status, labels[j.status])), el("h2", "", j.title), el("p", "", [j.employer, j.location].filter(Boolean).join(", ")),
-      el("div", "acts", out("View and apply", j.link, "btn main"), ...acts),
+      el("div", "acts", out("View and apply", j.link, "btn main"), tailor, ...acts),
       el("dl", "facts", fact("Pay", j.pay || "Not stated"), fact("Where you work", j.place), fact("Level", j.level === "entry" ? "Fresher / new grad" : "Internship"), fact("Kind of work", j.category), fact("Company", clean(tiers[j.tier])), ...(j.season ? [fact("Starts", j.season)] : [])),
       ...list("Be careful", j.warnings, "blocked"), ...list("What blocks you", j.blockers, "blocked"),
       ...(j.have.length || j.missing.length ? [el("h3", "", "Your skills for this job"), skills] : []), ...list("Gaps", j.gaps, "almost"),
       ...list("What to do", j.advice.map(a => el("li", "", a.text + " ", a.link && out("Free guide", a.link)))), ...list("Good to know", j.notes),
-      el("h3", "", "Resume for this job"), el("p", "", "On your laptop, with start.bat running: ", out("tailor my resume and fill in the form", j.app)),
       el("p", "", out("Look up the company's reviews and salaries", "https://www.google.com/search?q=" + encodeURIComponent(j.employer + " company reviews salary"))),
-      el("h3", "", "The posting"), el("div", "text", j.text || "The feed has no description. Open the posting to read it.")].filter(Boolean));
+      el("h3", "", "The posting"), text, whole].filter(Boolean));
     document.querySelectorAll(".row").forEach(b => b.setAttribute("aria-current", b.dataset.id === j.id));
     if (moved) { $("job").scrollTop = 0; $("job").classList.remove("swap"); void $("job").offsetWidth; $("job").classList.add("swap"); [...$("job").children].forEach((x, i) => x.style.animationDelay = Math.min(i, 8) * 30 + "ms"); }
     else $("job").classList.remove("swap");
@@ -336,7 +353,7 @@ for (const [c, {box, n, row}] of counters) { const found = matches(c).filter(c[2
   }
   const shut = () => root.classList.contains("open") && history.back();
   addEventListener("popstate", () => { root.classList.remove("open"); document.querySelector('.row[aria-current=true]')?.focus({preventScroll: true}); });
-  addEventListener("keydown", e => e.key === "Escape" && shut());
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; const d = drops.find(([x]) => x.open); if (d) { d[0].open = false; d[0].firstChild.focus(); } else if (!$("tailor").open) shut(); });
   // A link from an email opened while the page is already open
   addEventListener("hashchange", () => { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("k")) location.reload(); });
 

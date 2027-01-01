@@ -68,7 +68,8 @@ without an email. The address stays the same, so after opening it once from the 
 
 The page is public but encrypted, and the key is only in the email's link, so do not forward the email. The key is made from
 `EMAIL_APP_PASSWORD`; changing that password changes the link. Saved and applied marks stay in that browser and are not shared with the app.
-Tailoring a resume and filling in forms still need `start.bat`, because your resume never leaves the laptop.
+Tailoring a resume and filling in forms still happen on the laptop, because your resume never leaves it. Run `start.bat` once: it also registers
+`jobradar:` links for your Windows account, so **Tailor my resume** on the website can start the app by itself from then on.
 
 ## Privacy
 

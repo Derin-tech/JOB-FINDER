@@ -235,3 +235,22 @@ def test_saved_answers_stay_out_of_the_daily_text(client):
     client.post("/profile", data={"grad_year": "2029", "city": "Kochi", "pay": "30000 a month"})
     daily = client.get("/profile").data.decode().split('aria-label="Profile for the daily email"')[1].split("</textarea>")[0]
     assert "Kochi" not in daily and "30000" not in daily and site.load("profile.json", None)["city"] == "Kochi"
+
+
+def test_website_link_opens_only_a_job(monkeypatch):
+    home = "http://127.0.0.1:5000"
+    url = lambda raw: site.address(["app.py", "--open", raw])
+    assert url("jobradar:job?link=https%3A%2F%2Fx.test%2F1%3Fa%3D1%26b&feed=lever%20a") == home + "/job?link=https%3A%2F%2Fx.test%2F1%3Fa%3D1%26b&feed=lever%20a"
+    assert url("jobradar:job?link=file%3A%2F%2Fx") == url("https://x.test") == url("") == site.address(["app.py"]) == site.address(["app.py", "--open"]) == home
+    opened = []
+    monkeypatch.setattr(site, "already_running", lambda: True), monkeypatch.setattr(site.webbrowser, "open", opened.append)
+    monkeypatch.setattr(site.sys, "argv", ["app.py", "--open", "jobradar:job?link=https%3A%2F%2Fx.test"])
+    site.main()
+    assert opened == [home + "/job?link=https%3A%2F%2Fx.test"]
+
+
+def test_app_starts(monkeypatch):
+    ran = []
+    monkeypatch.setattr(site.app, "run", lambda **options: ran.append(options)), monkeypatch.setattr(site, "started", None)
+    site.serve()  # loads every page of the app
+    assert ran == [{"host": "127.0.0.1", "port": 5000}]
