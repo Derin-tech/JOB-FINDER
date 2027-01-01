@@ -51,3 +51,8 @@ def test_unpaid_and_fee_warnings():
     assert about("x", "himalayas", "20 days of unpaid leave")["warnings"] == []
     assert "fee" in about("x", "himalayas", "A refundable security deposit of Rs 2000 applies")["warnings"][0]
     assert about("x", "himalayas", "We never charge a registration fee")["warnings"] == []
+
+
+def test_offers_is_not_rupees():
+    assert company.pay_in("SpaceX offers 10 or more paid holidays per year.") == ""
+    assert company.pay_in("Stipend: Rs 10,000 per month") == "Rs 10,000 a month"

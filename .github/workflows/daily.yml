@@ -7,20 +7,28 @@ on:
 
 permissions:
     contents: write
+    pages: write
+    id-token: write
 
 jobs:
     find:
         runs-on: ubuntu-latest
+        environment: github-pages
         steps:
             - uses: actions/checkout@v5
             - uses: actions/setup-python@v6
               with:
                   python-version: "3.12"
             - run: pip install -r requirements.txt
+            - name: Look up the website address
+              id: pages
+              continue-on-error: true # Until Pages is switched on, the email arrives without the website
+              uses: actions/configure-pages@v6
             - run: python jobs.py
               env:
                   EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
                   EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+                  SITE_URL: ${{ steps.pages.outputs.base_url }}
                   PROFILE_JSON: ${{ secrets.PROFILE_JSON }}
                   ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
                   ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
@@ -32,3 +40,12 @@ jobs:
                   git diff --cached --quiet || git commit -m "Update seen jobs"
                   git pull --rebase
                   git push
+            - name: Pack the website
+              id: pack
+              if: steps.pages.outcome == 'success' && hashFiles('site/index.html') != ''
+              uses: actions/upload-pages-artifact@v5
+              with:
+                  path: site
+            - name: Publish the website
+              if: steps.pack.outcome == 'success'
+              uses: actions/deploy-pages@v5

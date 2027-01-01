@@ -53,9 +53,19 @@ Each email shows at most 17 jobs: the best matches that were not in an earlier e
 are `job_report.pdf` (pie charts, skills, best matches) and `all_jobs.html` (every job). Postings that are already closed are left out.
 
 Without `PROFILE_JSON` the email still arrives, but nothing is matched to you. **View and apply** in the
-email opens the posting on any device. **Tailor my resume** opens the app on your computer, so start it first.
+email opens the posting on any device. **Tailor my resume**, in the email or on the website, opens the app on your computer, so start it first.
 
-To preview the email without sending it, run `python jobs.py` with no email variables and open `preview.html` and `report.pdf`.
+To preview the email without sending it, run `python jobs.py` with no email variables and open `preview.html` (its button opens the website) and `report.pdf`.
+
+### The website
+
+The button at the top of the email opens a website with every job in full detail: a radar of how well each one fits, search and filters, the
+whole posting, and Save / I applied / Hide. It works on a phone, with the laptop off. Switch it on once: **Settings → Pages → Build and
+deployment → Source: GitHub Actions**. Until then the email arrives without the button.
+
+The page is public but encrypted, and the key is only in the email's link, so do not forward the email. The key is made from
+`EMAIL_APP_PASSWORD`; changing that password changes the link. Saved and applied marks stay in that browser and are not shared with the app.
+Tailoring a resume and filling in forms still need `start.bat`, because your resume never leaves the laptop.
 
 ## Privacy
 
@@ -73,6 +83,7 @@ This repository is public. Your resume, profile and tailored resumes are saved i
 | `autofill.py` | Fills in application forms and sends them after you approve |
 | `letters.py` | Cover letter and follow-up drafts |
 | `report.py`, `pdf_report.py` | The email, the filter page and the PDF |
+| `website.py`, `templates/site.html` | The encrypted website |
 | `find_companies.py` | Tests candidate feeds and rewrites `companies.txt` |
 | `tests/` | `python -m pip install -r requirements-dev.txt`, then `python -m pytest` |
 

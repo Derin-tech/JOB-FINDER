@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Job radar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322c58b'/%3E%3Cg fill='none' stroke='%230b1410' stroke-width='2.5'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Ccircle cx='16' cy='16' r='4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08120d);--ink:light-dark(#0b1410,#e9f3ed);--soft:light-dark(#4d5a53,#a3b3aa);
+--line:light-dark(#dbe3de,#22332a);--mist:light-dark(#effaf4,#0f1e16);--band:light-dark(#22c58b,#0a5a40);--on:light-dark(#0b1410,#f1fbf6);
+--act:light-dark(#0b1410,#35d79c);--act-ink:light-dark(#fff,#08120d);--go:light-dark(#00714c,#4fe0aa);
+--warm:light-dark(#8f4a00,#f5bd6b);--bad:light-dark(#b3261e,#ff9d94);--sun:#ffe14d;--head:"Space Grotesk",Segoe UI,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Segoe UI,system-ui,sans-serif;overflow-x:clip}
+.band{padding:0 max(16px,calc((100vw - 1200px)/2))}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;letter-spacing:-.02em;margin:0}
+h2{font-size:clamp(24px,3vw,32px)}a{color:var(--go)}
+button,input,select{font:inherit;color:inherit}button,summary{cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.hero{background:var(--band);color:var(--on)}.hero :focus-visible{outline-color:var(--on)}
+.top{display:flex;justify-content:space-between;gap:12px;padding-block:18px;font-weight:500}
+.top b{font:600 19px var(--head)}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center;padding-bottom:36px}
+h1{font-size:clamp(36px,5.2vw,62px);line-height:1;text-wrap:balance}.first p{font-size:17px;max-width:44ch;margin:18px 0 24px}
+.pick{display:block;width:100%;text-align:left;background:var(--sun);color:#0b1410;border:0;border-radius:14px;padding:16px 18px}
+.pick b{display:block;font:600 20px/1.2 var(--head);margin:3px 0}
+#radar{width:100%;max-width:560px;display:block;margin:auto;overflow:visible}
+#radar text{font:500 13px Inter,Segoe UI,sans-serif;fill:var(--on)}
+#radar .ring{fill:var(--on);fill-opacity:.07;stroke:var(--on);stroke-opacity:.35}
+#radar .dot{cursor:pointer}#radar .dot:hover circle:last-child{stroke-width:5}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:22px;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;min-height:48px;color:var(--soft);font-weight:500}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--band)}.tabs span{font-variant-numeric:tabular-nums;margin-left:5px;opacity:.75}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px}
+.filters input[type=search],.filters select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.filters input[type=search]{flex:1 1 240px}.filters select{flex:0 1 165px}
+.filters label{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 6px}input[type=checkbox]{width:18px;height:18px;accent-color:#00875b}
+.board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start;padding-bottom:56px}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 14px}
+.row:hover{background:var(--mist)}.row[aria-current=true]{background:var(--mist);box-shadow:inset 0 0 0 2px var(--band);border-radius:12px;border-color:transparent}
+.row b{display:block;font:600 17px/1.25 var(--head);overflow-wrap:anywhere}.row small,.row em{display:block;font-size:14px;color:var(--soft);font-style:normal;margin-top:3px}
+.row em{display:flex;flex-wrap:wrap;gap:2px 12px}.eligible{color:var(--go)}.almost{color:var(--warm)}.blocked{color:var(--bad)}.row em span:first-child,.st{font-weight:600}
+#more{margin:16px 14px}
+.btn{display:inline-flex;align-items:center;min-height:46px;border-radius:10px;padding:0 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;text-decoration:none}
+.btn:hover{border-color:var(--ink)}.btn.main,.btn[aria-pressed=true]{background:var(--act);color:var(--act-ink);border-color:var(--act)}
+#job{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:26px;overflow-wrap:anywhere}
+#job h2{font-size:clamp(25px,2.6vw,33px);margin:6px 0 10px}#job h3{font-size:18px;margin:26px 0 8px}#job p{margin:6px 0}#job ul{margin:0;padding-left:20px}#job li{margin:5px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;border-block:1px solid var(--line);padding:14px 0;margin:16px 0}
+.facts dt{font-size:13px;color:var(--soft)}.facts dd{margin:0;font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.sk{display:flex;flex-wrap:wrap;gap:6px}.sk span{border-radius:8px;padding:4px 10px;font-size:14px;background:var(--mist);color:var(--go);font-weight:500}
+.sk .no{background:none;color:var(--warm);box-shadow:inset 0 0 0 1px currentColor}
+.text{white-space:pre-line;font-size:15px;color:var(--soft)}.back{display:none}.hint{font-size:14px;color:var(--soft)}
+.learn{background:var(--mist)}.learn .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);padding-block:52px}
+.learn .one{grid-column:1/-1}.bar{display:grid;grid-template-columns:minmax(0,150px) 1fr 34px;gap:12px;align-items:center;margin-top:13px;font-size:15px}
+.bar i{display:block;height:16px;background:var(--band);border-radius:0 5px 5px 0}.bar b{text-align:right}
+.un{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:13px 0}.un b{font:600 18px var(--head)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}footer{padding-block:30px;font-size:14px;color:var(--soft)}
+#lock{min-height:100vh;display:grid;place-content:center;padding:24px;background:var(--band);color:var(--on)}#lock p{max-width:42ch;font-size:17px}
+@media(max-width:520px){#radar text{font-size:18px}}
+@media(max-width:860px){.first{grid-template-columns:minmax(0,1fr);gap:20px}.board{display:block}
+#job{display:none;position:fixed;inset:0;z-index:5;max-height:none;border:0;border-radius:0;background:var(--bg);padding:16px 18px 40px}
+.open #job{display:block}.open{overflow:hidden}.back{display:inline-flex;margin-bottom:14px}.learn .band{grid-template-columns:minmax(0,1fr)}.filters select{flex:1 1 140px}}
+</style></head><body>
+<main id="lock"><h1 id="lock-title">Opening…</h1><p id="lock-text"></p></main>
+<div id="site" hidden>
+<header class="hero"><div class="band"><div class="top"><b>Job radar</b><span id="date"></span></div>
+<div class="first"><div><h1 id="title"></h1><p id="sum"></p><button class="pick" id="pick" hidden></button></div>
+<svg id="radar" viewBox="-300 -290 600 580" role="group" aria-label="Every job. The closer to the middle, the better it matches you."></svg></div></div></header>
+<main class="band"><div class="tabs" id="tabs" role="group" aria-label="Show"></div>
+<div class="filters" id="filters"><input type="search" id="q" aria-label="Search" placeholder="Search title, company, city or skill">
+<select id="level" aria-label="Level"><option value="">Any level</option></select>
+<select id="country" aria-label="Country"><option value="">Any country</option></select>
+<select id="category" aria-label="Kind of work"><option value="">Any kind of work</option></select>
+<select id="tier" aria-label="Company type"><option value="">Any company</option></select>
+<label><input type="checkbox" id="paid"> Pay stated</label><label><input type="checkbox" id="remote"> Remote</label></div>
+<div class="board"><div><p class="hint" id="n" role="status"></p><div id="list"></div><button class="btn" id="more">Show more</button></div>
+<article id="job" tabindex="-1" aria-label="Job details"></article></div></main>
+<section class="learn"><div class="band"><div id="skills"><h2>What these jobs ask for</h2></div><div id="unlocks"><h2>One skill away</h2></div>
+<div class="one"><h2>Look here too</h2><p>These sites cannot be read automatically, so search them yourself.</p><div class="links" id="links"></div></div></div></section>
+<footer class="band">Matching reads words in the posting and can be wrong, so read the posting before you apply. Saved, applied and hidden jobs are remembered in this browser only.
+Tailoring a resume and filling in forms happen in the app on your laptop (start.bat), where your resume stays. <span id="feeds"></span>
+<p>This page is encrypted. Your email link is the key, so do not forward it.</p></footer></div>
+<script type="text/plain" id="box">__BOX__</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, cls, ...kids) => { const x = document.createElement(tag); if (cls) x.className = cls; x.append(...kids.filter(k => k || k === 0).map(k => k.nodeType ? k : String(k))); return x; };
+const out = (text, url, cls) => { const a = el("a", cls, text); a.href = /^https?:/.test(url) ? url : "#"; a.target = "_blank"; a.rel = "noopener"; return a; };
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const clean = t => t.replace(/^[^\p{L}\p{N}]+/u, "");
+
+async function unlock(key) {
+  const box = bytes($("box").textContent.trim());
+  const k = await crypto.subtle.importKey("raw", bytes(key), "AES-GCM", false, ["decrypt"]);
+  const zip = await crypto.subtle.decrypt({name: "AES-GCM", iv: box.slice(0, 12)}, k, box.slice(12));
+  return new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+}
+async function begin() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  for (const key of [hash.get("k"), store.get("radar-key")]) {
+    if (!key) continue;
+    let data; try { data = await unlock(key); } catch { continue; }
+    store.set("radar-key", key);
+    history.replaceState(null, "", location.pathname + location.search);  // keeps the key out of copied addresses
+    $("lock").hidden = true; $("site").hidden = false;
+    return start(data, hash.get("job"));
+  }
+  $("lock-title").textContent = "This page is private";
+  $("lock-text").textContent = "Open it with the button at the top of your latest job email. That link holds the key.";
+}
+
+function start(data, wanted) {
+  const {jobs, labels, tiers} = data, byId = new Map(jobs.map(j => [j.id, j]));
+  let marks = {}; try { marks = JSON.parse(store.get("radar-marks")) || {}; } catch {}
+  let tab = "", current = null, limit = 40;
+  const count = s => jobs.filter(j => j.status === s).length;
+  const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+
+  // First screen
+  const fit = count("eligible"), near = count("almost"), fresh = jobs.filter(j => j.today).length;
+  $("date").textContent = data.date;
+  $("title").textContent = !data.profile ? plural(jobs.length, "open job") : fit ? plural(fit, "job") + (fit === 1 ? " fits you" : " fit you") : near ? plural(near, "job") + " almost " + (near === 1 ? "fits" : "fit") + " you" : "No close matches today";
+  $("sum").textContent = (data.profile && fit ? `${near} more ${near === 1 ? "is" : "are"} almost there. ` : "") + `${jobs.length} open early-career jobs in all, ${fresh} of them in today's email.`
+    + (data.profile ? "" : " Add your profile to see which ones fit you.");
+  const best = jobs.find(j => j.today && j.status === "eligible") || jobs.find(j => j.status === "eligible");
+  if (best) { $("pick").hidden = false; $("pick").append("Top pick", el("b", "", best.title), [best.employer, best.location].filter(Boolean).join(" · ")); $("pick").onclick = () => open(best, true); }
+  $("feeds").textContent = `${data.feeds} job feeds checked.`;
+
+  // Radar: ring = match, direction = kind of work
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = (tag, at, text) => { const x = document.createElementNS(NS, tag); for (const k in at) x.setAttribute(k, at[k]); if (text) x.textContent = text; return x; };
+  const rings = ["eligible", "almost", "check", "stretch", "blocked"].filter(s => count(s)), core = 88, step = (235 - core) / Math.max(1, rings.length - 1);
+  const edge = i => core + step * i;  // the middle ring is wider, so its dots and label have room
+  for (let i = rings.length; i--;) $("radar").append(svg("circle", {class: "ring", r: edge(i)}));
+  const kinds = [...new Set(jobs.map(j => j.category))].sort(), slots = {}, totals = {};
+  const slot = j => j.status + "|" + j.category;
+  jobs.forEach(j => totals[slot(j)] = (totals[slot(j)] || 0) + 1);
+  const wide = 2 * Math.PI / (kinds.length || 1);
+  kinds.forEach((k, i) => { const a = wide * (i + .5) - Math.PI / 2, c = Math.cos(a);
+    $("radar").append(svg("text", {x: c * 252, y: Math.sin(a) * 258 + 4, "text-anchor": Math.abs(c) < .3 ? "middle" : c > 0 ? (c > .8 ? "end" : "start") : (c < -.8 ? "start" : "end"), ...(Math.abs(c) > .8 ? {x: Math.sign(c) * 298, y: Math.sin(a) * 258 - 14} : {})}, k)); });
+  const LOOK = {eligible: {r: 10, fill: "var(--sun)", stroke: "#0b1410"}, almost: {r: 8, fill: "#fff", stroke: "#0b1410"}, check: {r: 6, fill: "var(--band)", stroke: "var(--on)"},
+    stretch: {r: 5, fill: "var(--on)", stroke: "var(--band)"}, blocked: {r: 4, fill: "var(--on)", stroke: "var(--band)"}};
+  const crowd = jobs.length > 150 ? .65 : 1;
+  for (const j of [...jobs].reverse()) {
+    const n = slots[slot(j)] = (slots[slot(j)] || 0) + 1, total = totals[slot(j)], ring = rings.indexOf(j.status);
+    const a = wide * (kinds.indexOf(j.category) + .08 + .84 * (n - .5) / total) - Math.PI / 2, r = ring ? edge(ring) - step * (.5 + (total > 3 ? [-.24, .24, 0][n % 3] : 0)) : total > 3 ? [28, 56, 42][n % 3] : 44;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r, look = LOOK[j.status], g = svg("g", {class: "dot"});
+    g.append(svg("title", {}, `${j.title}, ${j.employer} (${labels[j.status]})`), svg("circle", {cx: x, cy: y, r: 13, fill: "transparent"}),
+      svg("circle", {cx: x, cy: y, "stroke-width": 2, ...look, r: look.r * crowd}));
+    g.onclick = () => open(j, true); $("radar").append(g);
+  }
+  rings.forEach((s, i) => $("radar").append(svg("text", {y: 15 - edge(i), "text-anchor": "middle", style: "font-weight:600;paint-order:stroke;stroke:var(--band);stroke-width:5px"}, labels[s])));
+
+  const fitLabels = () => $("radar").querySelectorAll("text").forEach(t => { const b = t.getBBox(), by = Math.max(0, -298 - b.x) - Math.max(0, b.x + b.width - 298);
+    if (by) t.setAttribute("x", +(t.getAttribute("x") || 0) + by); });
+  fitLabels(); document.fonts.ready.then(fitLabels); addEventListener("resize", fitLabels);
+
+  // Filters
+  for (const key of ["level", "category"]) [...new Set(jobs.map(j => j[key]))].sort().forEach(v => $(key).add(new Option(v[0].toUpperCase() + v.slice(1), v)));
+  [...new Set(jobs.flatMap(j => j.countries))].sort().forEach(v => $("country").add(new Option(v, v)));
+  for (const t in tiers) if (jobs.some(j => j.tier === t)) $("tier").add(new Option(clean(tiers[t]), t));
+  const TABS = [["", "All", j => marks[j.id] !== "Hidden"], ["today", "In today's email", j => j.today && marks[j.id] !== "Hidden"],
+    ...Object.keys(labels).filter(count).map(s => [s, labels[s], j => j.status === s && marks[j.id] !== "Hidden"]),
+    ...["Saved", "Applied", "Hidden"].map(m => [m, m, j => marks[j.id] === m])];
+  function tabs() {
+    const at = $("tabs").scrollLeft;
+    $("tabs").replaceChildren(...TABS.map(([id, name, test]) => { const b = el("button", "", name, el("span", "", jobs.filter(test).length));
+      b.setAttribute("aria-pressed", tab === id); b.onclick = () => { tab = id; limit = 40; show(); }; return b; }));
+    $("tabs").scrollLeft = at;
+  }
+  function show() {
+    tabs();
+    const q = $("q").value.trim().toLowerCase(), test = TABS.find(t => t[0] === tab)[2];
+    const rows = jobs.filter(j => test(j) && [j.title, j.company, j.employer, j.location, ...j.have, ...j.missing].join(" ").toLowerCase().includes(q)
+      && ["level", "category", "tier"].every(k => !$(k).value || j[k] === $(k).value) && (!$("country").value || j.countries.includes($("country").value))
+      && (!$("paid").checked || j.pay) && (!$("remote").checked || j.remote));
+    $("n").textContent = rows.length ? plural(rows.length, "job") : "No jobs here. Try another tab or clear the filters.";
+    $("list").replaceChildren(...rows.slice(0, limit).map(j => {
+      const b = el("button", "row", el("b", "", j.title), el("small", "", [j.employer, j.location].filter(Boolean).join(" · ")),
+        el("em", "", el("span", j.status, labels[j.status]), j.pay && el("span", "", j.pay), marks[j.id] && el("span", "", marks[j.id])));
+      b.dataset.id = j.id; b.setAttribute("aria-current", j === current); b.onclick = () => open(j, true); return b; }));
+    $("more").hidden = rows.length <= limit;
+    return rows;
+  }
+
+  // One job
+  const list = (title, items, cls) => items.length ? [el("h3", "", title), el("ul", cls, ...items.map(t => t.nodeType ? t : el("li", "", t)))] : [];
+  const fact = (name, value) => el("div", "", el("dt", "", name), el("dd", "", value));
+  function mark(j, name) { if (marks[j.id] === name) delete marks[j.id]; else marks[j.id] = name; store.set("radar-marks", JSON.stringify(marks)); show(); open(j); }
+  function open(j, byHand) {
+    const moved = j !== current; current = j;
+    const back = el("button", "btn back", "← Back to jobs"); back.onclick = shut;
+    const buttons = [["Saved", "Save"], ["Applied", "I applied"], ["Hidden", "Hide"]].map(([name, text]) => { const b = el("button", "btn", marks[j.id] === name ? name + " ✓" : text);
+      b.setAttribute("aria-pressed", marks[j.id] === name); b.onclick = () => mark(j, name); return b; });
+    const skills = el("div", "sk", ...j.have.map(s => el("span", "", "✓ " + s)), ...j.missing.map(s => el("span", "no", "Learn " + s)));
+    $("job").replaceChildren(...[back, el("div", "st " + j.status, labels[j.status]), el("h2", "", j.title), el("p", "", [j.employer, j.location].filter(Boolean).join(" · ")),
+      el("div", "acts", out("View and apply", j.link, "btn main"), ...buttons),
+      el("dl", "facts", fact("Pay", j.pay || "Not stated"), fact("Level", j.level[0].toUpperCase() + j.level.slice(1)), fact("Kind of work", j.category), fact("Company", clean(tiers[j.tier]))),
+      ...list("Be careful", j.warnings, "blocked"), ...list("What blocks you", j.blockers, "blocked"),
+      ...(j.have.length || j.missing.length ? [el("h3", "", "Your skills for this job"), skills] : []), ...list("Gaps", j.gaps, "almost"),
+      ...list("What to do", j.advice.map(a => el("li", "", a.text + " ", a.link && out("Free guide", a.link)))), ...list("Good to know", j.notes),
+      el("h3", "", "Resume for this job"), el("p", "", "On your laptop, with start.bat running: ", out("tailor my resume and fill in the form", j.app)),
+      el("p", "", out("Look up the company's reviews and salaries", "https://www.google.com/search?q=" + encodeURIComponent(j.employer + " company reviews salary"))),
+      el("h3", "", "The posting"), el("div", "text", j.text || "The feed has no description. Open the posting to read it.")].filter(Boolean));
+    document.querySelectorAll(".row").forEach(b => b.setAttribute("aria-current", b.dataset.id === j.id));
+    if (moved) $("job").scrollTop = 0;
+    if (!byHand) return;
+    if (matchMedia("(max-width:860px)").matches) { if (!document.documentElement.classList.contains("open")) { history.pushState("job", ""); document.documentElement.classList.add("open"); } }
+    else if ($("job").getBoundingClientRect().top > innerHeight * .5) $("filters").scrollIntoView();
+    $("job").focus({preventScroll: true});
+  }
+  const shut = () => document.documentElement.classList.contains("open") && history.back();
+  addEventListener("popstate", () => { document.documentElement.classList.remove("open"); document.querySelector('.row[aria-current=true]')?.focus({preventScroll: true}); });
+  addEventListener("keydown", e => e.key === "Escape" && shut());
+  // A link from an email opened while the page is already open
+  addEventListener("hashchange", () => { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("k")) location.reload(); });
+  $("filters").oninput = () => { limit = 40; show(); };
+  $("more").onclick = () => { limit += 40; show(); };
+  const rows = show();
+  if (byId.has(wanted)) open(byId.get(wanted), true); else if (rows.length) open(best || rows[0]);
+  else $("job").hidden = true;
+
+  // Skills and links
+  for (const [name, n] of data.skills) { const i = el("i"); i.style.width = 100 * n / data.described + "%"; $("skills").append(el("div", "bar", el("span", "", name), i, el("b", "", n))); }
+  $("skills").append(el("p", "hint", data.skills.length ? `Number of jobs, out of ${data.described} with a description.` : "No descriptions to count today."));
+  for (const [name, n, guide] of data.unlocks) $("unlocks").append(el("div", "un", el("span", "", el("b", "", name), el("br"), `makes you eligible for ${plural(n, "more job")}`), guide && out("Free guide", guide)));
+  if (!data.unlocks.length) $("unlocks").append(el("p", "", "No job is exactly one skill away today."));
+  for (const name in data.searches) $("links").append(out(name, data.searches[name], "btn"));
+}
+begin();
+}
+</script></body></html>

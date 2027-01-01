@@ -4,6 +4,7 @@ __pycache__/
 preview.html
 
 all_jobs.html
+site/
 
 data/
 *.docx

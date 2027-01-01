@@ -50,7 +50,7 @@ NAMES = {k: (shown, tier) for tier, names in (("known", KNOWN), ("top", TOP)) fo
          for k in [key(shown), *feeds.split()]}
 NAMES["razorpaysoftwareprivatelimited"] = NAMES["razorpay"]
 
-MONEY = r"(?:₹|rs\.?|inr|us\$|\$|£|€|usd|eur|gbp)\s?\d[\d,]*(?:\.\d+)?\s?(?:k\b|lakhs?|lacs?|lpa)?"
+MONEY = r"(?:₹|\b(?:rs\.?|inr|usd|eur|gbp)|us\$|\$|£|€)\s?\d[\d,]*(?:\.\d+)?\s?(?:k\b|lakhs?|lacs?|lpa)?"
 RANGE = re.compile(rf"{MONEY}(?:\s?(?:-|–|—|to)\s?(?:{MONEY}|\d[\d,]*(?:\.\d+)?\s?(?:k\b|lakhs?|lacs?|lpa)?))?", re.I)
 LPA = re.compile(r"\b\d+(?:\.\d+)?(?:\s?(?:-|–|to)\s?\d+(?:\.\d+)?)?\s?(?:lpa|lakhs?(?: per annum| p\.?a\.?)?)\b", re.I)
 PERIOD = re.compile(r"(?:per|an?|/)\s?(hour|hr|month|mo|year|yr|annum|week)\b|\b(hourly|monthly|annual|annually|yearly|weekly|p\.?m|p\.?a)\b", re.I)

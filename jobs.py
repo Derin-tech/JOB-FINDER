@@ -329,6 +329,23 @@ def collect(profile, progress=lambda text: None):
     return early, list(tech.values()), len(feeds) - len(failed), failed
 
 
+def make_site(early, shown, working, has_profile, password):
+    """Writes site/index.html. Returns what gives its address, or None when the website is off or could not be made."""
+    address = os.getenv("SITE_URL") or ("" if password else (ROOT / "site" / "index.html").as_uri())
+    if not address:
+        return None
+    try:
+        import website
+        key = website.key_from(password or "preview")
+        page = website.make(website.contents(early, shown, working, has_profile), key)
+        (ROOT / "site").mkdir(exist_ok=True)
+        (ROOT / "site" / "index.html").write_text(page, encoding="utf-8")
+        return lambda j=None: website.link(address, key, j)
+    except Exception as error:  # the email matters more than the website
+        print(f"No website: {type(error).__name__}: {error}")
+        return None
+
+
 def main():
     profile = load_profile()
     early, tech, working, failed = collect(profile, print)
@@ -339,7 +356,10 @@ def main():
 
     shown, dead = pick_open(new, bool(profile))
     early, new = ([j for j in rows if j["link"] not in dead] for rows in (early, new))
-    body = report.email_page(shown, early, working, failed, bool(profile))
+    address = os.getenv("EMAIL_ADDRESS")
+    password = os.getenv("EMAIL_APP_PASSWORD")
+    page = make_site(early, shown, working, bool(profile), password)
+    body = report.email_page(shown, early, working, failed, bool(profile), page)
     full = report.full_page(early)
     try:
         import pdf_report
@@ -349,14 +369,12 @@ def main():
         pdf = None
     print(f"{len(shown)} in the email, {len(new)} new, {len(early)} open early-career jobs, {len(tech)} tech roles")
 
-    address = os.getenv("EMAIL_ADDRESS")
-    password = os.getenv("EMAIL_APP_PASSWORD")
     if not (address and password):
         (ROOT / "preview.html").write_text(body, encoding="utf-8")
         (ROOT / "all_jobs.html").write_text(full, encoding="utf-8")
         if pdf:
             (ROOT / "report.pdf").write_bytes(pdf)
-        print("Saved preview.html, all_jobs.html and report.pdf. Nothing was emailed.")
+        print("Saved preview.html, site/index.html, all_jobs.html and report.pdf. Nothing was emailed.")
         return
 
     fits = sum(j["status"] == "eligible" for j in shown)

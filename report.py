@@ -103,7 +103,8 @@ def pill(text, colour, back):
             f'padding:3px 10px;margin:0 4px 5px 0">{html.escape(text)}</span>')
 
 
-def card(j, best=False):
+def card(j, best=False, page=""):
+    """page: the job's place on the website, if there is one."""
     e = html.escape
     chips = "".join(pill("✓ " + s, "#065f46", "#d1fae5") for s in j["have"][:6])
     chips += "".join(pill("Learn " + s, "#92400e", "#fef3c7") for s in j["missing"][:4])
@@ -118,8 +119,8 @@ def card(j, best=False):
             f'{chips}{lines}<div style="margin-top:13px">'
             f'<a href="{e(j["link"])}" style="display:inline-block;background:#4f46e5;color:#ffffff;font-size:14px;font-weight:700;'
             f'text-decoration:none;border-radius:10px;padding:10px 18px;margin:0 10px 6px 0">View and apply</a>'
-            f'<a href="{e(app_link(j))}" style="display:inline-block;color:#4f46e5;font-size:13px;font-weight:700;padding:10px 0">'
-            f'💻 Tailor my resume</a></div></div>')
+            f'<a href="{e(page or app_link(j))}" style="display:inline-block;color:#4f46e5;font-size:13px;font-weight:700;padding:10px 0">'
+            f'{"Full details" if page else "💻 Tailor my resume"}</a></div></div>')
 
 
 def unlock_box(early):
@@ -158,14 +159,15 @@ SEARCHES = {  # These sites do not allow automated reading, so they get a ready-
 }
 
 
-def email_page(shown, early, companies, failed, has_profile):
+def email_page(shown, early, companies, failed, has_profile, site=None):
+    """site(job) gives a job's address on the website, and site() the front page. Without it the email carries everything itself."""
     sections = ""
     titles = {"eligible": "✅ You are eligible", "almost": "💪 You are almost eligible", "check": "🔎 Check these yourself"}
     for status, title in titles.items():
         group = [j for j in shown if j["status"] == status]
         if group:
             sections += f'<div style="font-size:18px;font-weight:700;color:{COLOURS[status]};margin:24px 0 10px">{title if has_profile else "New early-career jobs"}</div>'
-            sections += "".join(card(j, has_profile and j is shown[0] and status == "eligible") for j in group)
+            sections += "".join(card(j, has_profile and j is shown[0] and status == "eligible", site(j) if site else "") for j in group)
     links = " · ".join(f'<a href="{url}" style="color:#4f46e5">{name}</a>' for name, url in (SEARCHES | CAREERS).items())
     count = Counter(j["status"] for j in early)
     numbers = ([(count["eligible"], "you fit"), (count["almost"], "almost")] if has_profile else []) + [(len(early), "open jobs"), (companies, "feeds")]
@@ -174,20 +176,26 @@ def email_page(shown, early, companies, failed, has_profile):
     setup = "" if has_profile else box("Finish the setup", '<div style="font-size:13px;color:#92400e">No profile yet, so nothing is '
                                        'matched to you. Add the PROFILE_JSON secret (see the README).</div>')
     preview = (f"Top pick: {shown[0]['title']} at {shown[0]['employer']}" if shown else "No new matches today")
+    button = (f'<div style="text-align:center;padding-top:14px"><a href="{html.escape(site())}" style="display:block;background:#ffffff;color:#312e81;'
+              f'font-size:17px;font-weight:700;text-decoration:none;border-radius:12px;padding:15px 18px">Open my job website &rarr;</a>'
+              f'<div style="font-size:12px;color:#e0e7ff;margin-top:8px">All {len(early)} jobs in full detail, on any device. The link is private, so do not forward it.</div></div>'
+              if site else "")
+    look = box("🌐 Look here too", f'<div style="font-size:13px;line-height:1.9">{links}</div><div style="font-size:13px;color:#374151;margin-top:6px">'
+               'These sites cannot be read automatically. Paste a job you like into <b>Add a job</b> in the app.</div>')
+    extra = "" if site else unlock_box(early) + trends(early) + look  # the website shows these
+    help_text = ("<b>Full details</b> opens the job on your website." if site else
+                 "<b>💻 Tailor my resume</b> opens the app, so it only works on your own computer with the app running (start.bat).")
     return f"""<div style="display:none;max-height:0;overflow:hidden">{html.escape(preview)}</div>
 <div style="background:#eef2ff;padding:16px 10px;{FONT}"><div style="max-width:620px;margin:auto">
 <div style="background:#4338ca;background-image:linear-gradient(135deg,#312e81,#6d28d9);border-radius:20px;padding:26px 22px;color:#ffffff">
 <div style="font-size:13px;color:#e0e7ff">{date.today():%A, %d %B %Y}</div>
 <div style="font-size:27px;font-weight:700;margin:4px 0 14px">🚀 Your job radar</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{tiles}</tr></table></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{tiles}</tr></table>{button}</div>
 {box("🎯 How today's jobs match you", split_bar(count)) if has_profile and early else ""}
 {setup}{sections or box("No new matches today", '<div style="font-size:14px;color:#374151">A good day to follow up on an application or practise one skill.</div>')}
-{unlock_box(early)}
-{trends(early)}
-{box("🌐 Look here too", f'<div style="font-size:13px;line-height:1.9">{links}</div><div style="font-size:13px;color:#374151;margin-top:6px">These sites cannot be read automatically. Paste a job you like into <b>Add a job</b> in the app.</div>')}
+{extra}
 {box("📎 Attached", '<div style="font-size:13px;color:#374151;line-height:1.7"><b>job_report.pdf</b>: pie charts, skills and your best matches.<br><b>all_jobs.html</b>: every job, with search and filters.</div>')}
-<div style="font-size:12px;color:#6b7280;padding:4px 6px;line-height:1.6"><b>View and apply</b> works on any device. <b>💻 Tailor my resume</b> opens the app,
-so it only works on your own computer with the app running (start.bat). Matching is automatic and can be wrong; read the posting before you apply.
+<div style="font-size:12px;color:#6b7280;padding:4px 6px;line-height:1.6"><b>View and apply</b> works on any device. {help_text} Matching is automatic and can be wrong; read the posting before you apply.
 Feeds that failed: {len(failed)}.</div>
 </div></div>"""
 
