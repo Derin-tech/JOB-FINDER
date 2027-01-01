@@ -6,7 +6,7 @@
 <details style="margin:10px 0"><summary>Or paste the text</summary><textarea name="text" rows="8" aria-label="Resume text"></textarea></details>
 <button data-busy="Reading…">Read my resume</button>
 <p class="muted">It is saved only on this computer, in the data folder, which Git ignores.</p></form>
-{% if p %}<form class="panel" method="post" action="/profile">
+{% if p %}<form class="panel" id="details" method="post" action="/profile">
 <h2>Check your details</h2><div class="grid">
 {% for k, t in [("name","Full name"),("email","Email"),("phone","Phone"),("linkedin","LinkedIn"),("github","GitHub")] %}
 <label class="field">{{ t }}<input name="{{ k }}" value="{{ p[k] }}"></label>{% endfor %}
@@ -22,6 +22,18 @@
 <p><label><input type="checkbox" name="remote" {{ "checked" if p.remote }}> Also show remote jobs open to my country</label></p></fieldset>
 <button data-busy="Saving…">Save and find jobs</button></form>
 <div class="panel"><h2>Daily email</h2><p>To match the daily email to you, copy this into a GitHub repository secret named <b>PROFILE_JSON</b>
-(Settings → Secrets and variables → Actions). It has no name, contact details or resume text. Save your profile first, and update the secret when your skills change.</p>
-<textarea readonly rows="4" aria-label="Profile for the daily email" onclick="this.select()">{{ daily }}</textarea></div>{% endif %}
+(Settings → Secrets and variables → Actions). It has no name, contact details or resume text. The text follows your choices above as you change them. Save your profile too, and update the secret on GitHub after every change.</p>
+<textarea readonly id="daily" rows="4" aria-label="Profile for the daily email" onclick="this.select()">{{ daily }}</textarea></div>
+<script>
+const form = document.getElementById("details");
+function daily() {
+  const f = new FormData(form), year = (f.get("grad_year") || "").trim(), levels = f.getAll("levels");
+  document.getElementById("daily").value = JSON.stringify({
+    skills: f.getAll("skills"), grad_year: /^20\d\d$/.test(year) ? Number(year) : "", degree: f.get("degree"),
+    experience: Math.min(50, Math.max(0, Number(f.get("experience")) || 0)), home: f.get("home"),
+    countries: f.getAll("countries"), remote: f.has("remote"), levels: levels.length ? levels : {{ levels|list|tojson }}});
+}
+form.addEventListener("input", daily);
+addEventListener("pageshow", daily);
+</script>{% endif %}
 {% endblock %}

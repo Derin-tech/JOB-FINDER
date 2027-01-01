@@ -54,3 +54,30 @@ def test_job_that_is_not_here(client):
     ready(client)
     response = client.get("/job", query_string={"link": "javascript:alert(1)"})
     assert response.status_code == 404 and b'href="javascript' not in response.data
+
+
+def test_daily_text_follows_unsaved_choices_and_matches_the_saved_profile(client):
+    import json
+    sync = pytest.importorskip("playwright.sync_api")
+    ready(client)
+    with sync.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(channel="msedge")
+        except Exception:
+            pytest.skip("Edge is not installed")
+        page = browser.new_page()
+        page.set_content(client.get("/profile").data.decode())
+        page.check("input[name=skills][value=Docker]")
+        page.check("input[name=countries][value=Japan]")
+        page.fill("input[name=grad_year]", "2029")
+        page.uncheck("input[name=remote]")
+        live = json.loads(page.input_value("#daily"))
+        form = page.evaluate("[...new FormData(document.getElementById('details'))]")
+        browser.close()
+    assert "Docker" in live["skills"] and live["countries"] == ["Japan"] and live["grad_year"] == 2029 and not live["remote"]
+    data = {}
+    for key, value in form:
+        data.setdefault(key, []).append(value)
+    client.post("/profile", data=data)
+    saved = site.load("profile.json", None)
+    assert live == {k: saved[k] for k in live}
