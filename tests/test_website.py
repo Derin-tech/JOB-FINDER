@@ -77,3 +77,7 @@ def test_site_only_sends_nothing_and_marks_nothing(monkeypatch, tmp_path):
     jobs.main(site_only=True)
     data = opened((tmp_path / "site" / "index.html").read_text(encoding="utf-8"), KEY)
     assert len(data["jobs"]) == len(early) and not any(j["today"] for j in data["jobs"]) and not (tmp_path / "seen.json").exists()
+
+
+def test_every_country_is_on_the_globe():
+    assert set(website.PLACES) == set(match.COUNTRIES)
