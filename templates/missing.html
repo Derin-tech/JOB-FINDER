@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>This job is not in your last search</h1>
+<div class="panel"><p>The daily email can be newer than the search on this computer, or the job may have closed.</p>
+<div class="row"><form method="post" action="/search"><button data-busy="Searching…">Search again</button></form>
+{% if link.startswith("https://") %}<a href="{{ link }}" target="_blank" rel="noopener">Open the original posting</a>{% endif %}</div></div>{% endblock %}

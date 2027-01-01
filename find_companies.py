@@ -1,8 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import re
 
-from jobs import PLACES, fetch, read_list
+
+import report
+
+from jobs import fetch, read_list
 
 NAMES = """
 cred meesho phonepe groww razorpaysoftwareprivatelimited druva hackerrank inmobi
@@ -15,9 +17,21 @@ reddit dropbox roblox lyft instacart discord scaleai cohere mistral perplexity
 glean harness zscaler netskope thoughtspot commvault tekion sprinklr clevertap
 moengage leadsquared darwinbox apna unacademy eightfold uniphore krutrim
 rocketlane signoz appsmith tooljet composio smallest
+ramp plaid brex vercel linear supabase replit cursor elevenlabs deepmind xai
+duolingo asana hubspot squarespace spotify palantir waymo spacex neuralink
+andurilindustries janestreet imc optiver akunacapital point72 drweng
+hudsonrivertrading jumptrading towerresearchcapital flowtraders
+monzo wise deliveroo revolut n26 adyen getyourguide hellofresh celonis
+deepl traderepublic mistral doctolib contentsquare canva grab gojek
+verkada affirm robinhood chime sofi block doordashusa flexport benchling
+grafanalabs cockroachlabs temporal clickhouse wandb huggingface cerebras
+sambanovasystems lightmatter zipline nuro aurorainnovation
 """.split()
 SMART = ["Freshworks", "Visa", "ServiceNow", "BoschGroup", "Sandisk"]
 EXTRA = [
+    "arbeitnow all",
+    "remoteok all",
+    "remotive all",
     "amazon amazon",
     "workday nvidia.wd5/NVIDIAExternalCareerSite",
     "workday adobe.wd5/external_experienced",
@@ -29,7 +43,7 @@ EXTRA = [
 def check(line):
     try:
         source, company = line.split()
-        count = sum(bool(re.search(PLACES, j["location"], re.I))
+        count = sum(bool(report.category(j["title"]))
                     for j in fetch(source, company))
     except Exception:
         return None

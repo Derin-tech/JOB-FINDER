@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}{{ j.title }}{% endblock %}{% block body %}
+{% macro link_field() %}<input type="hidden" name="link" value="{{ j.link }}">{% endmacro %}
+<p><a href="/">← All jobs</a></p><h1>{{ j.title }}</h1>
+<p>{{ [j.company, j.location, j.level, j.category]|select|join(" · ") }}{% if state %} · <b>{{ state }}</b>{% endif %}</p>
+<section class="panel"><h2>Should you apply?
+<span class="{{ {'eligible':'ok','almost':'gap','blocked':'bad'}.get(j.status, 'muted') }}">{{ labels[j.status] }}</span></h2>
+{% if j.have %}<p class="ok">You have: {{ j.have|join(", ") }}</p>{% endif %}
+{% if j.missing %}<p class="gap">Missing: {{ j.missing|join(", ") }}</p>{% endif %}
+{% for t in j.gaps %}<p class="gap">{{ t }}</p>{% endfor %}{% for t in j.blockers %}<p class="bad">{{ t }}</p>{% endfor %}
+{% for t in j.notes %}<p>{{ t }}</p>{% endfor %}
+{% if advice %}<h2>Suggestions</h2><ul>{% for a in advice %}<li>{{ a.text }}{% if a.link %} <a href="{{ a.link }}" target="_blank" rel="noopener">Free guide</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
+<p class="muted">This comes from matching words in the posting, so it can be wrong. <a href="{{ j.link }}" target="_blank" rel="noopener">Read the original posting</a>.</p>
+<div class="row"><form method="post" action="/tailor">{{ link_field() }}
+{% if claude %}<p><label><input type="checkbox" name="claude" checked> Rewrite with Claude. Sends your resume, without name, email and phone, and this posting to Anthropic.</label></p>{% endif %}
+<button data-busy="Writing… this can take a minute">{{ "Make the resume again" if path else "Yes, make my resume for this job" }}</button></form>
+<form method="post" action="/state">{{ link_field() }}<button class="quiet" name="state" value="Skipped">No, skip it</button></form></div></section>
+{% if path %}<section class="panel" id="resume"><h2>Your resume for this job</h2>
+{% if draft %}{% if draft.warning %}<p class="flash">{{ draft.warning }}</p>{% endif %}
+<ul>{% for c in draft.changes %}<li>{{ c }}</li>{% endfor %}</ul>
+{% if draft.prep %}<p><b>Prepare for the interview:</b> {{ draft.prep|join("; ") }}</p>{% endif %}
+<details><summary>Preview</summary><div class="sheet">{% for s in draft.sections %}<h3>{{ s.title }}</h3>{% for l in s.lines %}<p>{{ "• " if l.bullet }}{{ l.text }}</p>{% endfor %}{% endfor %}</div></details>{% endif %}
+<p><a class="button quiet" href="{{ url_for('download', link=j.link) }}">Download DOCX</a></p>
+<p class="muted">You can edit and save this file before you apply; autofill uses the saved version:<br>{{ path }}</p></section>
+<section class="panel" id="apply"><h2>Apply</h2><div class="row">
+<form method="post" action="/autofill">{{ link_field() }}<button data-busy="Opening…">Open the form and fill it in</button></form>
+<a class="button quiet" href="{{ j.link }}" target="_blank" rel="noopener">Apply by hand</a>
+<form method="post" action="/state">{{ link_field() }}<button class="quiet" name="state" value="Applied">I applied</button></form></div>
+<p class="muted">Autofill adds your contact details and this resume where it recognises the form. It never presses Submit.{% if not j.apply %} This site needs more steps or a sign-in, so expect to do most of it by hand.{% endif %}</p></section>{% endif %}
+{% if state %}<form method="post" action="/state">{{ link_field() }}<button class="quiet" name="state" value="">Clear "{{ state }}"</button></form>{% endif %}
+<details class="panel"><summary>Job description</summary><pre>{{ j.text or "The feed has no description." }}</pre></details>
+{% endblock %}

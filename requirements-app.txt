@@ -1,0 +1,5 @@
+flask
+pypdf
+python-docx
+playwright
+anthropic>=1

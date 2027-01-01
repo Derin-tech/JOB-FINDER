@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}My matches{% endblock %}{% block body %}
+<h1>Jobs for you</h1>
+{% if search.error %}<p class="flash">{{ search.error }}</p>{% endif %}
+{% if search.running %}<div class="panel" role="status"><b id="progress">{{ search.text }}…</b>
+<p class="muted">This usually takes a minute or two. The page refreshes when it is done.</p></div>
+<script>setInterval(async () => { try { const s = await (await fetch("/progress")).json();
+document.getElementById("progress").textContent = s.text + "…"; if (!s.running) location.reload(); } catch {} }, 1500);</script>{% endif %}
+{% if found %}
+<p><b>{{ counts.eligible }}</b> you are eligible for · <b>{{ counts.almost }}</b> you almost fit · <b>{{ applied }}</b> applied</p>
+<div class="row"><form method="post" action="/search"><button class="quiet" data-busy="Searching…" {% if search.running %}disabled{% endif %}>Search again</button></form>
+<span class="muted">Last search: {{ found.date }}, {{ found.feeds }} feeds{% if found.failed %}, {{ found.failed|length }} failed{% endif %}</span></div>
+{% if unlocks %}<div class="panel"><h2>Learn one skill, become eligible for more</h2>
+{% for s, n in unlocks %}<div><b>{{ s }}</b>: {{ n }} more job{{ "s" if n > 1 }}</div>{% endfor %}</div>{% endif %}
+{{ table|safe }}
+{% if skipped %}<p class="muted">{{ skipped }} skipped. <a href="/?skipped=1">Show them</a></p>{% endif %}
+{% elif not search.running %}<div class="panel"><p>Your profile is ready.</p>
+<form method="post" action="/search"><button data-busy="Searching…">Find jobs</button></form></div>{% endif %}
+{% endblock %}

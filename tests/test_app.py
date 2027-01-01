@@ -1,0 +1,56 @@
+import io
+
+import pytest
+
+import app as site
+import match
+from test_resume import TEXT
+
+LINK = "https://jobs.example.com/1"
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(site, "DATA", tmp_path)
+    monkeypatch.setattr(site, "start_search", lambda profile: None)
+    monkeypatch.setattr(site, "HOSTS", {"localhost"})
+    return site.app.test_client()
+
+
+def ready(client):
+    client.post("/resume", data={"file": (io.BytesIO(TEXT.encode()), "cv.txt")})
+    profile = site.load("profile.json", None)
+    job = {"company": "x", "title": "Backend Intern", "location": "Pune, India", "link": LINK, "apply": "", "detail": "",
+           "text": "Requirements\nPython\nDocker", "category": "Backend", "level": "internship", "remote": False}
+    site.save("jobs.json", {"date": "today", "feeds": 1, "failed": [], "jobs": [match.analyse(job, profile)]})
+
+
+def test_from_resume_to_applied(client):
+    assert client.get("/").location == "/profile"
+    ready(client)
+    assert b"asha@example.com" in client.get("/profile").data
+    assert b"Backend Intern" in client.get("/").data
+    page = client.get("/job", query_string={"link": LINK}).data
+    assert b"Almost there" in page and b"Missing: Docker" in page
+    client.post("/tailor", data={"link": LINK})
+    assert b"Download DOCX" in client.get("/job", query_string={"link": LINK}).data
+    assert client.get("/download", query_string={"link": LINK}).data[:2] == b"PK"
+    client.post("/state", data={"link": LINK, "state": "Applied"})
+    assert site.load("status.json", {}) == {LINK: "Applied"}
+
+
+def test_daily_profile_has_no_personal_details(client):
+    ready(client)
+    daily = client.get("/profile").data.decode().split('aria-label="Profile for the daily email"')[1]
+    assert "skills" in daily and "asha" not in daily.lower()
+
+
+def test_other_sites_are_refused(client):
+    assert client.post("/search", headers={"Origin": "https://evil.example"}).status_code == 403
+    assert client.get("/profile", headers={"Host": "evil.example:5000"}).status_code == 403
+
+
+def test_job_that_is_not_here(client):
+    ready(client)
+    response = client.get("/job", query_string={"link": "javascript:alert(1)"})
+    assert response.status_code == 404 and b'href="javascript' not in response.data

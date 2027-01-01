@@ -1,0 +1,67 @@
+# JOB-FINDER
+
+Finds internships and entry-level tech jobs worldwide, shows which ones you are eligible for or almost eligible for, and
+makes a version of your resume for each job you choose. A daily email lists the new matches.
+
+## Use it on your computer
+
+Double-click `start.bat` (Windows), or:
+
+```
+python -m pip install -r requirements.txt -r requirements-app.txt
+python app.py
+```
+
+It opens http://127.0.0.1:5000.
+
+1. **Upload your resume** and check the details and skills it found.
+2. **Browse matches.** Each job shows what you have, what is missing, what blocks you (degree, graduation year, visa) and suggestions.
+3. **Choose "Yes, make my resume for this job".** You get a DOCX you can edit.
+4. **Apply.** "Open the form and fill it in" opens Edge or Chrome, adds your contact details and attaches the resume.
+   You answer the remaining questions and press Submit. The project never submits for you.
+
+### Better resumes with Claude (optional)
+
+Without it, your own resume is reordered so the most relevant skills and points come first. With it, Claude rewrites the
+wording too. A draft that mentions a skill or number you never gave is rejected. It costs money per resume.
+
+```
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+## Daily email
+
+GitHub Actions runs `jobs.py` at 7 PM IST. Repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+|---|---|
+| `EMAIL_ADDRESS`, `EMAIL_APP_PASSWORD` | Gmail address and app password |
+| `PROFILE_JSON` | Copy it from the bottom of **My profile** in the app. It has no name, contact details or resume text |
+
+Without `PROFILE_JSON` the email still arrives, but nothing is matched to you. The "Should I apply?" links in the email
+open the app on your computer, so start it first.
+
+To preview the email without sending it, run `python jobs.py` with no email variables and open `preview.html`.
+
+## Privacy
+
+This repository is public. Your resume, profile and tailored resumes are saved in `data/`, which Git ignores. Never commit that folder.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `app.py`, `templates/` | The local app |
+| `jobs.py` | Fetches the feeds and sends the email |
+| `match.py` | Skills, countries and eligibility rules |
+| `resume.py` | Reads resumes and tailors them |
+| `autofill.py` | Fills in application forms |
+| `report.py` | The email and the filter page |
+| `find_companies.py` | Tests candidate feeds and rewrites `companies.txt` |
+| `tests/` | `python -m pip install -r requirements-dev.txt`, then `python -m pytest` |
+
+## Limits
+
+- Matching reads words in the posting, so it can be wrong. Read the posting before you apply.
+- Only the feeds in `companies.txt` are checked. Google, Microsoft, Meta, Apple, LinkedIn and Indeed are not covered.
+- Autofill knows Greenhouse, Lever and Ashby forms. Workday, Amazon and others need a sign-in.

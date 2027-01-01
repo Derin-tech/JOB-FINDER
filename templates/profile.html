@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}My profile{% endblock %}{% block body %}
+<h1>{{ "My profile" if p else "Start with your resume" }}</h1>
+<form class="panel" method="post" action="/resume" enctype="multipart/form-data">
+<h2>{{ "Replace resume" if p else "Resume" }}</h2>
+<label class="field">PDF, DOCX or TXT file<input type="file" name="file" accept=".pdf,.docx,.txt,.md"></label>
+<details style="margin:10px 0"><summary>Or paste the text</summary><textarea name="text" rows="8" aria-label="Resume text"></textarea></details>
+<button data-busy="Reading…">Read my resume</button>
+<p class="muted">It is saved only on this computer, in the data folder, which Git ignores.</p></form>
+{% if p %}<form class="panel" method="post" action="/profile">
+<h2>Check your details</h2><div class="grid">
+{% for k, t in [("name","Full name"),("email","Email"),("phone","Phone"),("linkedin","LinkedIn"),("github","GitHub")] %}
+<label class="field">{{ t }}<input name="{{ k }}" value="{{ p[k] }}"></label>{% endfor %}
+<label class="field">Graduation year<input name="grad_year" inputmode="numeric" pattern="20[0-9][0-9]" value="{{ p.grad_year }}"></label>
+<label class="field">Degree (finished or in progress)<select name="degree">{% for k, t in [("bachelor","Bachelor’s"),("master","Master’s"),("phd","PhD")] %}<option value="{{ k }}" {{ "selected" if p.degree == k }}>{{ t }}</option>{% endfor %}</select></label>
+<label class="field">Years of work experience<input name="experience" type="number" min="0" max="50" step="0.5" value="{{ p.experience }}"></label>
+<label class="field">Country you can work in without a visa<select name="home">{% for c in countries %}<option {{ "selected" if p.home == c }}>{{ c }}</option>{% endfor %}</select></label></div>
+<fieldset><legend>Looking for</legend><div class="row">{% for k, t in levels.items() %}<label><input type="checkbox" name="levels" value="{{ k }}" {{ "checked" if k in p.levels }}> {{ t }}</label>{% endfor %}</div></fieldset>
+<fieldset><legend>Your skills</legend><p class="muted">Tick only what you could explain in an interview. Ticked skills can go into your tailored resumes.</p>
+<div class="checks">{% for s in skills %}<label><input type="checkbox" name="skills" value="{{ s }}" {{ "checked" if s in p.skills }}> {{ s }}</label>{% endfor %}</div></fieldset>
+<fieldset><legend>Countries</legend><p class="muted">Leave all empty to search the whole world.</p>
+<div class="checks">{% for c in countries %}<label><input type="checkbox" name="countries" value="{{ c }}" {{ "checked" if c in p.countries }}> {{ c }}</label>{% endfor %}</div>
+<p><label><input type="checkbox" name="remote" {{ "checked" if p.remote }}> Also show remote jobs open to my country</label></p></fieldset>
+<button data-busy="Saving…">Save and find jobs</button></form>
+<div class="panel"><h2>Daily email</h2><p>To match the daily email to you, copy this into a GitHub repository secret named <b>PROFILE_JSON</b>
+(Settings → Secrets and variables → Actions). It has no name, contact details or resume text. Save your profile first, and update the secret when your skills change.</p>
+<textarea readonly rows="4" aria-label="Profile for the daily email" onclick="this.select()">{{ daily }}</textarea></div>{% endif %}
+{% endblock %}
