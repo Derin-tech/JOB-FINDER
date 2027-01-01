@@ -20,7 +20,9 @@
 <fieldset><legend>Countries</legend><p class="muted">Leave all empty to search the whole world.</p>
 <div class="checks">{% for c in countries %}<label><input type="checkbox" name="countries" value="{{ c }}" {{ "checked" if c in p.countries }}> {{ c }}</label>{% endfor %}</div>
 <p><label><input type="checkbox" name="remote" {{ "checked" if p.remote }}> Also show remote jobs open to my country</label></p></fieldset>
-<button data-busy="Saving…">Save and find jobs</button></form>
+<div class="row"><button name="next" value="save" data-busy="Saving…">Save</button>
+<button class="quiet" name="next" value="find" data-busy="Starting…">Find jobs</button></div>
+<p class="muted">Save keeps your choices. Find jobs saves them too, then starts a new search, which takes a minute or two.</p></form>
 <div class="panel"><h2>Daily email</h2><p>To match the daily email to you, copy this into a GitHub repository secret named <b>PROFILE_JSON</b>
 (Settings → Secrets and variables → Actions). It has no name, contact details or resume text. The text follows your choices above as you change them. Save your profile too, and update the secret on GitHub after every change.</p>
 <textarea readonly id="daily" rows="4" aria-label="Profile for the daily email" onclick="this.select()">{{ daily }}</textarea></div>

@@ -4,6 +4,7 @@ Run:  python app.py   (or double-click start.bat). Everything you enter stays in
 """
 import json
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -25,6 +26,7 @@ HOSTS = {"127.0.0.1:5000", "localhost:5000"}
 LEVELS = {"internship": "Internships", "entry": "Entry-level jobs"}
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.secret_key = __import__("secrets").token_hex(16)
 search = {"running": False, "text": "", "error": ""}
 lock = threading.Lock()
@@ -54,6 +56,7 @@ def only_this_computer():
 def no_framing(response):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "same-origin"
+    response.headers["Cache-Control"] = "no-store"
     return response
 
 
@@ -156,8 +159,11 @@ def save_profile():
     profile["levels"] = [x for x in form.getlist("levels") if x in LEVELS] or list(LEVELS)
     profile["remote"] = "remote" in form
     save("profile.json", profile)
-    start_search(profile)
-    return redirect(url_for("home"))
+    if form.get("next") == "find":
+        start_search(profile)
+        return redirect(url_for("home"))
+    flash("Saved. Press Find jobs to update your matches, and paste the new Daily email text into PROFILE_JSON on GitHub.")
+    return redirect(url_for("profile_page"))
 
 
 @app.post("/search")
@@ -243,7 +249,16 @@ def set_state():
     return redirect(url_for("home") if state else url_for("job_page", link=j["link"]))
 
 
+def already_running():
+    # Windows lets two copies share the port, and the old one would keep answering.
+    with socket.socket() as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", 5000)) == 0
+
+
 if __name__ == "__main__":
+    if already_running():
+        sys.exit("\nThe app is already running in another window. Close that black window first, then start it again.\n")
     if "--no-browser" not in sys.argv:
         threading.Timer(1, webbrowser.open, ["http://127.0.0.1:5000"]).start()
     app.run(host="127.0.0.1", port=5000)

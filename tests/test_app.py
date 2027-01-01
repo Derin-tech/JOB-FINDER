@@ -81,3 +81,13 @@ def test_daily_text_follows_unsaved_choices_and_matches_the_saved_profile(client
     client.post("/profile", data=data)
     saved = site.load("profile.json", None)
     assert live == {k: saved[k] for k in live}
+
+
+def test_save_and_find_jobs_are_separate(client, monkeypatch):
+    searches = []
+    ready(client)
+    monkeypatch.setattr(site, "start_search", searches.append)
+    assert client.post("/profile", data={"grad_year": "2028", "next": "save"}).location == "/profile"
+    assert searches == [] and site.load("profile.json", None)["grad_year"] == 2028
+    assert client.post("/profile", data={"grad_year": "2029", "next": "find"}).location == "/"
+    assert searches[0]["grad_year"] == 2029
