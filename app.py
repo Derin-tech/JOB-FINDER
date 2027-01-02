@@ -106,8 +106,10 @@ def no_framing(response):
 def run_search(profile):
     try:
         early, _, working, failed = jobs.collect(profile, lambda text: search.update(text=text))
+        before = {j["link"] for j in load("jobs.json", {"jobs": []})["jobs"]}
         for j in early:
             j["text"] = match.plain(j["text"])
+            j["new"] = j["link"] not in before
         added = load("added.json", [])
         for j in added:
             match.analyse(j, profile)
@@ -263,13 +265,14 @@ def track():
     set_stage(j, state if state in STAGES else "")
     tracker = load_tracker()
     entry = tracker.get(j["link"]) or {"state": "", "applied": "", "history": [], "job": j}
+    applied = entry.get("applied", "")
     for key in ("applied", "next"):
         try:
             entry[key] = date.fromisoformat(form.get(key, "")).isoformat()
         except ValueError:
             entry[key] = entry.get("applied", "") if key == "applied" and key not in form else ""
-    if state == "Applied" and not entry["applied"]:
-        entry["applied"] = date.today().isoformat()
+    if state in WAITING and not entry["applied"]:
+        entry["applied"] = applied or date.today().isoformat()
     entry["next_what"] = form.get("next_what", "").strip()[:80]
     entry["note"] = form.get("note", "").strip()[:5000]
     if entry["state"] or entry["next"] or entry["note"]:

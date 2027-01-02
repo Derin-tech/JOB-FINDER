@@ -1,10 +1,10 @@
+"""Tests candidate feeds and rewrites companies.txt with the ones that have tech jobs. Run by hand: python find_companies.py"""
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
+import requests
 
 import report
-
-from jobs import fetch, read_list
+from jobs import ROOT, fetch, read_list
 
 NAMES = """
 cred meesho phonepe groww razorpaysoftwareprivatelimited druva hackerrank inmobi
@@ -40,28 +40,35 @@ EXTRA = [
 ]
 
 
-def check(line):
+# These need a key or often have no openings for a while, so an empty result does not remove them.
+ALWAYS = ("adzuna", "workday-india", "yc", "himalayas", "workable")
+
+
+def check(line, listed):
+    """Whether to keep a feed. One that is already listed is not dropped because of a network problem."""
+    if line in listed and line.startswith(ALWAYS):
+        return True
     try:
         source, company = line.split()
-        count = sum(bool(report.category(j["title"]))
-                    for j in fetch(source, company))
+        count = sum(bool(report.category(j["title"])) for j in fetch(source, company))
+    except requests.HTTPError as error:
+        return line in listed and error.response.status_code not in (404, 410)
     except Exception:
-        return None
+        return line in listed
     if count:
         print(f"Found {line}: {count}")
-        return line
+    return bool(count)
 
 
-candidates = [f"{s} {n}" for n in NAMES for s in ("greenhouse", "lever", "ashby")]
-candidates += [f"smartrecruiters {n}" for n in SMART] + EXTRA
-candidates = sorted(set(candidates + read_list("companies.txt")))
+def main():
+    listed = set(read_list("companies.txt"))
+    candidates = {f"{s} {n}" for n in NAMES for s in ("greenhouse", "lever", "ashby")} | {f"smartrecruiters {n}" for n in SMART}
+    candidates = sorted(candidates | set(EXTRA) | listed)
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        found = [x for x, keep in zip(candidates, pool.map(lambda x: check(x, listed), candidates)) if keep]
+    (ROOT / "companies.txt").write_text("\n".join(found) + "\n", encoding="utf-8")
+    print(f"\nSaved {len(found)} feeds. Removed: {', '.join(sorted(listed - set(found))) or 'none'}")
 
-with ThreadPoolExecutor(max_workers=10) as pool:
-    found = [x for x in pool.map(check, candidates) if x]
 
-# These need a key or often have no openings for a while, so an empty result does not remove them.
-found = sorted(set(found) | {x for x in candidates if x.startswith(("adzuna", "workday-india", "yc", "himalayas", "workable"))})
-
-if found:
-    Path("companies.txt").write_text("\n".join(found) + "\n", encoding="utf-8")
-    print(f"\nSaved {len(found)} feeds")
+if __name__ == "__main__":
+    main()

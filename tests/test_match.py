@@ -166,3 +166,24 @@ def test_more_countries():
     assert match.countries_in("LU, Luxembourg") == {"Luxembourg"} and match.countries_in("Assen, Drenthe, Nederland") == {"Netherlands"}
     assert match.countries_in("Doha, Qatar ") == {"Qatar"} and match.countries_in("IN, KA, Bengaluru") == {"India"}
     assert len(match.ISO) == len(match.COUNTRIES) and match.ISO["TR"] == "Turkey" and match.ISO["NP"] == "Nepal"
+
+
+@pytest.mark.parametrize("place,expected", [
+    ("DE - Wilmington", set()), ("CA, San Francisco", {"United States"}), ("IN - Indianapolis", set()), ("CA, US", {"United States"}),
+    ("CA, ON, Toronto", {"Canada"}), ("IN", {"India"}), ("IN - Pune", {"India"}), ("SG, Central", {"Singapore"}), ("DE, Dresden", {"Germany"}), ("CA-Quebec-Remote", {"Canada"})])
+def test_state_codes_are_not_countries(place, expected):
+    assert match.countries_in(place) == expected
+
+
+@pytest.mark.parametrize("line,years", [
+    ("At least two years of experience", 2), ("Three (3) or more years of experience", 3), ("One to two years of experience", 1),
+    ("2 or more years of experience", 2), ("Experience with one of Python or Java", None), ("2+ years of experience", 2)])
+def test_years_in_words(line, years):
+    assert match.years_needed("Requirements\n" + line) == years
+
+
+@pytest.mark.parametrize("title,tech", [
+    ("Software Engineer Intern, Finance Platform", True), ("Software Engineer, Marketing Tech", True), ("Embedded Software Engineer Intern, Radar", True),
+    ("Technical Recruiter, Software Engineers", False), ("Sales Engineer", False), ("Finance Intern", False), ("Software Engineer, Data Annotation", False)])
+def test_software_jobs_in_other_fields(title, tech):
+    assert bool(report.category(title)) == tech

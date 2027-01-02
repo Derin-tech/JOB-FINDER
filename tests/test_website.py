@@ -81,3 +81,11 @@ def test_site_only_sends_nothing_and_marks_nothing(monkeypatch, tmp_path):
 
 def test_every_country_is_on_the_globe():
     assert set(website.PLACES) == set(match.COUNTRIES)
+
+
+def test_nothing_is_published_without_a_password(monkeypatch, tmp_path):
+    early = some_jobs()
+    monkeypatch.setattr(jobs, "ROOT", tmp_path), monkeypatch.setenv("SITE_URL", "https://me.test")
+    for password in (None, ""):
+        assert jobs.make_site(early, early, 3, ME, password) is None
+    assert not (tmp_path / "site").exists()

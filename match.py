@@ -93,7 +93,7 @@ COUNTRIES = {
     "United States": r"united states|usa|u\.s\.a?\.?|(?-i:US)|san francisco|new york|nyc|seattle|austin|boston|chicago|"
                      r"los angeles|san jose|palo alto|mountain view|sunnyvale|santa clara|san mateo|denver|atlanta|"
                      r"bellevue|redmond|san diego|california|texas|washington|north america",
-    "Canada": r"canada|toronto|vancouver|montr[eé]al|ottawa|waterloo|calgary|north america",
+    "Canada": r"canada|toronto|vancouver|montr[eé]al|ottawa|waterloo|calgary|qu[eé]bec|north america",
     "United Kingdom": r"united kingdom|uk|england|scotland|london|manchester|edinburgh|cambridge, uk",
     "Ireland": r"ireland|dublin|cork", "Germany": r"germany|deutschland|berlin|munich|münchen|hamburg|frankfurt|stuttgart|darmstadt|cologne|köln",
     "Netherlands": r"netherlands|nederland|amsterdam|rotterdam|eindhoven|the hague|den haag|utrecht|delft", "France": r"france|paris|toulouse|grenoble|lyon",
@@ -157,9 +157,12 @@ def with_implied(skills):
 
 def countries_in(location):
     found = {c for c, p in COUNTRY_RE.items() if p.search(location or "")}
-    first = re.match(r"\s*([A-Z]{2})\s*(?:,|-|$)", location or "")
-    if first and first[1] in ISO:  # Amazon writes "IN, KA, Bengaluru"
-        return {ISO[first[1]]}
+    first = re.match(r"\s*([A-Z]{2})\s*(,|-|$)", location or "")  # Amazon writes "IN, KA, Bengaluru"
+    if first and first[1] in ISO:
+        # CA, DE and IN are also US states: "CA, San Francisco", "DE - Wilmington"
+        state = (first[1] == "IN" or STATES.match("," + first[1])) and ("United States" in found or first[2] == "-")
+        if not state:
+            return {ISO[first[1]]}
     if not found and STATES.search(location or ""):
         found.add("United States")
     if re.search(r"\b(emea|europe|eu)\b", location or "", re.I):
@@ -236,12 +239,23 @@ def skill_groups(lines):
     return out
 
 
+NUMBERS = "zero one two three four five six seven eight nine ten".split()
+NUMBER = re.compile(rf"\b({'|'.join(NUMBERS)})\b", re.I)
+
+
+def digits(line):
+    """"two (2) or more years" -> "2+ years\""""
+    line = NUMBER.sub(lambda m: str(NUMBERS.index(m[1].lower())), line)
+    line = re.sub(r"(\d\+?)\s*\(\d{1,2}\+?\)", r"\1", line)
+    return re.sub(r"(\d) or more(?= (?:years?|yrs?))", r"\1+", line)
+
+
 def years_needed(text):
     """Highest minimum experience stated on a requirement line."""
     wanted = []
     for line in split_lines(text)[0]:
         if "experience" in line.lower():
-            numbers = [int(n) for n in re.findall(r"(?<![\d.])(\d{1,2})\s*(?:\+|(?:-|–|to)\s*\d{1,2}\s*\+?)?\s*(?:years?|yrs?)", line, re.I)]
+            numbers = [int(n) for n in re.findall(r"(?<![\d.])(\d{1,2})\s*(?:\+|(?:-|–|to)\s*\d{1,2}\s*\+?)?\s*(?:years?|yrs?)", digits(line), re.I)]
             numbers = [n for n in numbers if n <= 15]
             if numbers:
                 wanted.append(min(numbers))  # "MS and 2 years or BS and 5 years"

@@ -24,9 +24,13 @@ CATEGORIES = [
     ("QA / Testing", r"qa|quality|test|sdet"),
     ("Software Engineering", r"software|sde|swe|developer|dev|engineer|engineering|programmer"),
 ]
-NOT_TECH = (r"\b(sales|marketing|recruit\w*|hr|finance|legal|mechanical|civil|electrical|"
+# Software jobs, whatever team or industry the rest of the title names.
+SOFTWARE = (r"\b(software (engineer|developer)s?|software (engineering|development) (intern|trainee|graduate|apprentice)\w*|sde|swe|"
+            r"(back|front)[ -]?end (engineer|developer)|full[ -]?stack (engineer|developer)|web developer|(machine learning|ml|ai|data) engineer|data (scientist|analyst))\b")
+OTHER_FIELD = (r"\b(sales|marketing|recruit\w*|hr|finance|legal|mechanical|civil|electrical|"
             r"hardware|asic|fpga|antenna|radar|rf|electronics|manufacturing|aerospace|propulsion|thermal|cooling|structural|"
-            r"industrial|chemical|physical design|loss prevention|operations engineer|tech ops|annotat\w*|talent hub|rater|evaluator|data collection|ai data specialist|data training|ai train(er|ing)|data entry|data collector|tutor|teacher|data cent(er|re)|supply chain|test job|mapping test)\b")
+            r"industrial|chemical|physical design|loss prevention|operations engineer|tech ops|data cent(er|re)|supply chain)\b")
+NEVER = (r"\b(recruiters?|recruitment|sales (engineer|representative|manager|executive)|annotat\w*|talent hub|rater|evaluator|data collection|ai data specialist|data training|ai train(er|ing)|data entry|data collector|tutor|teacher|test job|mapping test)\b")
 # Most jobs in one email, by match. The rest wait for the next day.
 LIMITS = {"eligible": 8, "almost": 6, "check": 3}
 CAREERS = {
@@ -38,7 +42,7 @@ CAREERS = {
 
 
 def category(title):
-    if re.search(NOT_TECH, title, re.I):
+    if re.search(NEVER, title, re.I) or re.search(OTHER_FIELD, title, re.I) and not re.search(SOFTWARE, title, re.I):
         return None
     for name, pattern in CATEGORIES:
         if re.search(rf"\b({pattern})\b", title, re.I):

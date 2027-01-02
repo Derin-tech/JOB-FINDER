@@ -1,10 +1,10 @@
 name: Update website
 
-# Rebuilds the website without sending an email: after every code change, and on demand.
+# Tests every code change, then rebuilds the website without sending an email. Also runs on demand.
 on:
     push:
         branches: [main]
-        paths: ["*.py", "*.txt", "templates/site.html", ".github/workflows/website.yml"]
+        paths: ["*.py", "*.txt", "templates/**", "tests/**", ".github/workflows/website.yml"]
     workflow_dispatch:
 
 permissions:
@@ -15,7 +15,19 @@ permissions:
 concurrency: website
 
 jobs:
+    test:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.12"
+            - run: pip install -r requirements.txt -r requirements-app.txt -r requirements-dev.txt
+            - run: python -m pytest -q -rs
     site:
+        needs: test # a change that fails the tests is not published
         runs-on: ubuntu-latest
         environment:
             name: github-pages

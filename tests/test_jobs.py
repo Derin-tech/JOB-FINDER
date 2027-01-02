@@ -76,3 +76,32 @@ def test_old_himalayas_posts_are_left_out(monkeypatch):
 def test_rating_gigs_are_not_tech_jobs():
     assert report.category("Shape the Future of AI - Malayalam Talent Hub") is None
     assert report.category("Test Job") is None and report.category("Mapping Test 1") is None and report.category("Test Engineer") == "QA / Testing"
+
+
+def test_level_is_read_from_the_description_when_the_list_has_none(monkeypatch):
+    def unclear(title, place, n):
+        j = jobs.job("c", title, place, f"https://x.test/{n}", detail=f"https://x.test/api/{n}")
+        jobs.prepare(j)
+        return j
+    read = []
+    def add(j):
+        read.append(j["title"])
+        j["text"] = "Requirements<br>0-1 years of experience" if j["title"] == "Software Engineer" else "Requirements<br>5+ years of experience"
+    monkeypatch.setattr(jobs, "add_description", add)
+    rows = [unclear("Software Engineer", "Pune, India", 1), unclear("Backend Engineer", "Pune, India", 2), unclear("Senior Software Engineer", "Pune, India", 3),
+            unclear("Data Engineer", "Berlin, Germany", 4)]
+    jobs.add_levels(rows, ME | {"countries": ["India"]})
+    assert sorted(read) == ["Backend Engineer", "Software Engineer"] and [j["level"] for j in rows] == ["entry", None, None, None]
+
+
+def test_network_trouble_does_not_drop_companies(monkeypatch):
+    import find_companies
+    import requests
+    def offline(*_): raise requests.ConnectionError
+    monkeypatch.setattr(find_companies, "fetch", offline)
+    assert find_companies.check("lever cred", {"lever cred"}) and not find_companies.check("lever other", {"lever cred"})
+    gone = requests.Response()
+    gone.status_code = 404
+    def missing(*_): raise requests.HTTPError(response=gone)
+    monkeypatch.setattr(find_companies, "fetch", missing)
+    assert not find_companies.check("lever cred", {"lever cred"})

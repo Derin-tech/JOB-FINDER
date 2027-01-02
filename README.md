@@ -63,7 +63,7 @@ The button at the top of the email opens a website with every job in full detail
 whole posting, and Save / I applied / Hide. It works on a phone, with the laptop off. Switch it on once: **Settings → Pages → Build and
 deployment → Source: GitHub Actions**. Until then the email arrives without the button.
 
-It is rebuilt with every daily email, and by the **Update website** workflow after every code change. Run that one by hand to refresh the jobs
+It is rebuilt with every daily email, and by the **Update website** workflow after every code change that passes the tests. Run that one by hand to refresh the jobs
 without an email. The address stays the same, so after opening it once from the email you can bookmark it.
 
 The page is public but encrypted, and the key is only in the email's link, so do not forward the email. The key is made from

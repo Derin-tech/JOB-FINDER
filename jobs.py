@@ -296,6 +296,19 @@ def pick_open(new, has_profile):
     return [j for j in shown if j["link"] not in dead], dead
 
 
+def add_levels(rows, profile, most=200):
+    """Some lists have no descriptions. Reads them for titles that do not show a level, for jobs in the places the user wants."""
+    levels = (profile or {}).get("levels") or ["entry"]
+    unclear = [j for j in rows if not j["level"] and j["detail"] and not j["text"] and not match.SENIOR.search(j["title"])
+               and match.wanted(j | {"level": levels[0]}, profile)]
+    home = (profile or {}).get("home")
+    unclear.sort(key=lambda j: home not in match.job_countries(j))
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        list(pool.map(add_description, unclear[:most]))
+    for j in unclear[:most]:
+        prepare(j)
+
+
 def collect(profile, progress=lambda text: None):
     """Returns early-career matches, all tech roles, the number of working feeds and the failed feeds."""
     feeds = read_list("companies.txt")
@@ -310,6 +323,8 @@ def collect(profile, progress=lambda text: None):
         for j in found or []:
             if prepare(j):
                 tech[j["link"]] = j
+    progress("Reading jobs that do not state a level")
+    add_levels(list(tech.values()), profile)
     early = {}
     for j in tech.values():
         if j["level"] and match.wanted(j, profile):  # job boards repeat what companies list themselves
@@ -334,6 +349,9 @@ def make_site(early, shown, working, profile, password):
     """Writes site/index.html. Returns what gives its address, or None when the website is off or could not be made."""
     address = os.getenv("SITE_URL") or ("" if password else (ROOT / "site" / "index.html").as_uri())
     if not address:
+        return None
+    if os.getenv("SITE_URL") and not password:  # a public page must never use the preview key, which is in this public code
+        print("No website: EMAIL_APP_PASSWORD is missing, so the page cannot be made private")
         return None
     try:
         import website
@@ -363,7 +381,7 @@ def main(site_only=False):
     page = make_site(early, [] if site_only else shown, working, profile, password)
     if site_only:
         if not page:
-            raise SystemExit("The website could not be made. Is GitHub Pages switched on?")
+            raise SystemExit("The website could not be made. Is GitHub Pages switched on, and is the EMAIL_APP_PASSWORD secret set?")
         return
     body = report.email_page(shown, early, working, failed, bool(profile), page)
     full = report.full_page(early)

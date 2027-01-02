@@ -254,3 +254,21 @@ def test_app_starts(monkeypatch):
     monkeypatch.setattr(site.app, "run", lambda **options: ran.append(options)), monkeypatch.setattr(site, "started", None)
     site.serve()  # loads every page of the app
     assert ran == [{"host": "127.0.0.1", "port": 5000}]
+
+
+def test_interview_keeps_an_applied_date(client):
+    ready(client)
+    client.post("/track", data={"link": LINK, "state": "Interview", "applied": ""})
+    assert site.load_tracker()[LINK]["applied"] == date.today().isoformat()
+    client.post("/track", data={"link": LINK, "state": "Interview", "applied": "2026-12-20"})
+    client.post("/track", data={"link": LINK, "state": "Offer", "applied": "2026-12-20"})
+    client.post("/track", data={"link": LINK, "state": "Interview", "applied": ""})
+    assert site.load_tracker()[LINK]["applied"] == "2026-12-20"
+
+
+def test_search_marks_new_jobs(client, monkeypatch):
+    ready(client)
+    old = site.load("jobs.json", None)["jobs"][0]
+    monkeypatch.setattr(site.jobs, "collect", lambda *_: ([dict(old), old | {"link": LINK + "1"}], [], 1, []))
+    site.run_search(site.load("profile.json", None))
+    assert [j["new"] for j in site.load("jobs.json", None)["jobs"]] == [False, True]
